@@ -1200,11 +1200,28 @@ function applyDefaultFullState() {
     if (el) el.classList.add('hidden');
   });
 
-  // Lock every single register button/link across the entire page instantly
+  // Lock ONLY registration buttons initially
   const allRegisterElements = document.querySelectorAll(
-    'a[href*="register"], a[href="#register"], button[onclick*="register"], .register-btn, #heroRegisterBtn, #navRegisterBtn, #bannerRegisterBtn, #bottomRegisterBtn, a:has(> span), button'
+    'a[href*="register"], a[href="#register"], button[onclick*="register"], .register-btn, #heroRegisterBtn, #navRegisterBtn, #bannerRegisterBtn, #bottomRegisterBtn, button[onclick*="switchView"]'
   );
 
+  allRegisterElements.forEach(el => {
+    el.setAttribute('disabled', 'true');
+    el.style.pointerEvents = 'none';
+    el.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none', 'bg-slate-400');
+    el.classList.remove('bg-brand-red', 'hover:bg-brand-redLight');
+    
+    const span = el.querySelector('span');
+    if (span) {
+      span.textContent = 'Camp Full';
+    } else if (el.tagName === 'BUTTON' && !el.querySelector('svg')) {
+      span.textContent = 'Camp Full';
+    }
+  });
+}
+
+// Run default lock immediately so it's secure on load
+applyDefaultFullState();
   allRegisterElements.forEach(el => {
     const text = (el.textContent || "").toLowerCase();
     if (text.includes("register") || text.includes("sign up") || el.id.toLowerCase().includes("register")) {
