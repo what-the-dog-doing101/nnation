@@ -1169,32 +1169,46 @@
     // Ensure Firebase database reference is active
 const db = firebase.database();
 
+// Listen for real-time changes in Firebase
 db.ref('site_content').on('value', snapshot => {
   const data = snapshot.val();
   if (!data) return;
 
-  // 1. Update Location Name
+  // 1. Force update Camp Dates
+  if (data.campDates) {
+    document.querySelectorAll('.camp-dates, [data-field="campDates"]').forEach(el => {
+      el.textContent = data.campDates;
+    });
+  }
+
+  // 2. Force update Tuition Fee
+  if (data.tuition) {
+    document.querySelectorAll('.tuition-fee, [data-field="tuition"]').forEach(el => {
+      el.textContent = `$${data.tuition} per camper`;
+    });
+  }
+
+  // 3. Force update Location Name & Address
   if (data.locationName) {
-    const locTitle = document.getElementById('locationTitle');
-    if (locTitle) locTitle.textContent = data.locationName;
+    const nameEl = document.getElementById('locationTitle') || document.querySelector('[data-field="locationName"]');
+    if (nameEl) nameEl.textContent = data.locationName;
   }
-
-  // 2. Update Location Address
+  
   if (data.locationAddress) {
-    const locAddr = document.getElementById('locationAddress');
-    if (locAddr) locAddr.textContent = data.locationAddress;
+    const addrEl = document.getElementById('locationAddress') || document.querySelector('[data-field="locationAddress"]');
+    if (addrEl) addrEl.textContent = data.locationAddress;
   }
 
-  // 3. Update Coaching Staff (dynamically replaces or updates the 3+ coaches)
+  // 4. Force update Coaches (Re-renders cards instantly when edited in Firebase)
   if (data.coaches && Array.isArray(data.coaches)) {
-    const coachesContainer = document.getElementById('coachesContainer');
-    if (coachesContainer) {
-      coachesContainer.innerHTML = '';
+    const container = document.getElementById('coachesContainer');
+    if (container) {
+      container.innerHTML = '';
       data.coaches.forEach((coach, idx) => {
         const roleLabel = idx === 0 ? "Camp Director & Lead" : "Assistant Instructor";
         const badgeColor = idx === 0 ? "bg-brand-red/10 text-brand-red" : "bg-brand-navy/10 text-brand-navy";
         const instructorTitle = idx === 0 ? "Head Instructor" : "Assistant Coach";
-
+        
         const card = document.createElement('div');
         card.className = "bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between";
         card.innerHTML = `
@@ -1206,9 +1220,11 @@ db.ref('site_content').on('value', snapshot => {
             <p class="text-xs text-slate-500 font-semibold mt-1">${coach.sub || ''}</p>
             <p class="text-sm text-slate-600 leading-relaxed mt-3">${coach.desc || ''}</p>
           </div>
-          <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-400 font-medium">${instructorTitle}</div>
+          <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-400 font-medium">
+            ${instructorTitle}
+          </div>
         `;
-        coachesContainer.appendChild(card);
+        container.appendChild(card);
       });
     }
   }
