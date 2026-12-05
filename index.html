@@ -648,6 +648,40 @@
   var currentRegId = null;
   var authFinished = false;
 
+  // Helper to save/restore pending registration reliably across tabs & reloads
+  function savePendingRegistration(regId, formData) {
+    try {
+      localStorage.setItem("nn_pending_reg_id", regId);
+      localStorage.setItem("nn_pending_form_data", JSON.stringify(formData));
+      sessionStorage.setItem("nn_pending_reg_id", regId);
+      sessionStorage.setItem("nn_pending_form_data", JSON.stringify(formData));
+      document.cookie = "nn_pending_reg_id=" + encodeURIComponent(regId) + "; path=/; max-age=86400; SameSite=Lax";
+    } catch (e) {
+      console.error("Storage save error:", e);
+    }
+  }
+
+  function restorePendingRegistration() {
+    try {
+      let id = localStorage.getItem("nn_pending_reg_id") || sessionStorage.getItem("nn_pending_reg_id");
+      if (!id) {
+        const match = document.cookie.match(/(?:^|;\s*)nn_pending_reg_id=([^;]*)/);
+        if (match) id = decodeURIComponent(match[1]);
+      }
+      if (id) currentRegId = id;
+
+      const raw = localStorage.getItem("nn_pending_form_data") || sessionStorage.getItem("nn_pending_form_data");
+      if (raw) {
+        cachedFormData = JSON.parse(raw);
+        if (!currentRegId && cachedFormData.registrationId) {
+          currentRegId = cachedFormData.registrationId;
+        }
+      }
+    } catch (e) {
+      console.error("Storage restore error:", e);
+    }
+  }
+
   function toggleCashNote(show) {
     const container = document.getElementById("cashNoteContainer");
     if (show) {
@@ -695,23 +729,14 @@
     window.scrollTo(0, 0);
   }
 
+  // Restore immediately when script runs (before ossauth2.js can fire)
+  restorePendingRegistration();
+
   window.addEventListener("DOMContentLoaded", function () {
+    restorePendingRegistration();
     const params = new URLSearchParams(window.location.search);
 
-    // Restore camper details saved before the email verification redirect
-    const savedRegId = localStorage.getItem("nn_pending_reg_id");
-    const savedFormData = localStorage.getItem("nn_pending_form_data");
-    if (savedRegId) currentRegId = savedRegId;
-    if (savedFormData) {
-      try {
-        cachedFormData = JSON.parse(savedFormData);
-      } catch (e) {
-        console.error("Could not parse saved form data:", e);
-      }
-    }
-
     if (params.has("ticket")) {
-      // Keep user in the registration flow and load ossauth2.js to process the ticket
       document.getElementById("viewHome").classList.add("hidden");
       document.getElementById("viewRegister").classList.remove("hidden");
       document.getElementById("step1DetailsSection").classList.add("hidden");
@@ -788,7 +813,7 @@
     waiverSection.scrollIntoView({ behavior: "smooth" });
   }
 
-  // STEP 2: Waiver Submit -> Save to Firebase & localStorage -> Move to Step 3 Auth Gate
+  // STEP 2: Waiver Submit -> Save to Firebase & Storage -> Move to Step 3 Auth Gate
   async function handleWaiverSubmit(event) {
     event.preventDefault();
     var waiverAgreed = document.getElementById("waiverAgree").checked;
@@ -804,9 +829,7 @@
     cachedFormData.status = "Pending Verification";
     currentRegId = uniqueRegId;
 
-    // Persist across the verification redirect reload
-    localStorage.setItem("nn_pending_reg_id", uniqueRegId);
-    localStorage.setItem("nn_pending_form_data", JSON.stringify(cachedFormData));
+    savePendingRegistration(uniqueRegId, cachedFormData);
 
     try {
       if (window.nevilleDB) {
@@ -829,21 +852,29 @@
     authGate.scrollIntoView({ behavior: "smooth" });
   }
 
+  // Helper: wait briefly for window.nevilleDB if module script is still loading
+  async function waitForDB(maxWaitMs = 3000) {
+    const start = Date.now();
+    while (!window.nevilleDB && Date.now() - start < maxWaitMs) {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    return window.nevilleDB;
+  }
+
   // STEP 4: LOAD PAYMENT PORTAL & EMAILJS CONFIRMATION
-  async function loadPaymentPortal() {
+  async function loadPaymentPortal(authDetails) {
     authFinished = true;
+    restorePendingRegistration();
+
     detailsSection.classList.add("hidden");
     waiverSection.classList.add("hidden");
     authGate.classList.add("hidden");
     updateStepTracker(4);
 
-    // Clean ?ticket= from URL and clear temporary storage
     if (window.location.search.includes("ticket=")) {
       const cleanUrl = window.location.origin + window.location.pathname;
       window.history.replaceState({}, document.title, cleanUrl);
     }
-    localStorage.removeItem("nn_pending_reg_id");
-    localStorage.removeItem("nn_pending_form_data");
 
     let venmoHandle = "Noah-Neville";
     let tuitionAmount = "315.00";
@@ -852,11 +883,40 @@
     let locName = "Parr's Ridge Elementary";
     let locAddr = "202 Watersville Road, Mount Airy, MD 21771";
 
+    const dbHandle = await waitForDB();
+
     try {
-      if (window.nevilleDB) {
-        const { db, ref, get, update, onValue } = window.nevilleDB;
-        const settingsRef = ref(db, "settings");
-        const settingsSnap = await get(settingsRef);
+      if (dbHandle) {
+        const { db, ref, get, update, onValue } = dbHandle;
+
+        // 1. If we have currentRegId but missing cachedFormData, fetch it from Firebase
+        if (currentRegId && !cachedFormData) {
+          const regSnap = await get(ref(db, "registrations/" + currentRegId));
+          if (regSnap.exists()) {
+            cachedFormData = regSnap.val();
+          }
+        }
+
+        // 2. If BOTH currentRegId and cachedFormData are missing (e.g. opened in new browser/tab),
+        // find the most recent "Pending Verification" registration in Firebase
+        if (!currentRegId && !cachedFormData) {
+          const allRegsSnap = await get(ref(db, "registrations"));
+          if (allRegsSnap.exists()) {
+            const verifiedEmail = authDetails && authDetails.email ? authDetails.email.toLowerCase().trim() : null;
+            const entries = Object.values(allRegsSnap.val()).filter((r) => r && r.status === "Pending Verification");
+            // Prefer exact email match if ossauth2 provided email, otherwise pick the latest timestamp
+            entries.sort((a, b) => (b.waiverTimestamp || b.timestamp || 0) - (a.waiverTimestamp || a.timestamp || 0));
+            const match = verifiedEmail
+              ? entries.find((r) => (r.parentEmail || "").toLowerCase().trim() === verifiedEmail) || entries[0]
+              : entries[0];
+            if (match) {
+              cachedFormData = match;
+              currentRegId = match.registrationId;
+            }
+          }
+        }
+
+        const settingsSnap = await get(ref(db, "settings"));
         if (settingsSnap.exists()) {
           const val = settingsSnap.val();
           if (val.venmoHandle) venmoHandle = val.venmoHandle;
@@ -868,7 +928,7 @@
         const camperNameDisplay = cachedFormData ? cachedFormData.camperName : "Camper";
         const parentNameDisplay = cachedFormData ? cachedFormData.parentName : "Parent";
         const parentEmailDisplay = cachedFormData ? cachedFormData.parentEmail : "parent@example.com";
-        const regIdDisplay = cachedFormData ? cachedFormData.registrationId : (currentRegId || "NN-00000000");
+        const regIdDisplay = (cachedFormData && cachedFormData.registrationId) || currentRegId || "NN-00000000";
 
         document.getElementById("confirmationEmailNotice").textContent =
           "Confirmation email sent to " + parentEmailDisplay + ".";
@@ -934,7 +994,7 @@
     }
 
     var camperNameDisplay = cachedFormData ? cachedFormData.camperName : "Camper";
-    var regIdDisplay = cachedFormData ? cachedFormData.registrationId : (currentRegId || "NN-00000000");
+    var regIdDisplay = (cachedFormData && cachedFormData.registrationId) || currentRegId || "NN-00000000";
     var payMethod = cachedFormData ? cachedFormData.paymentMethod : "Venmo";
 
     document.getElementById("displayRegId").textContent = regIdDisplay;
@@ -965,9 +1025,8 @@
     document.getElementById("step4PaymentSection").scrollIntoView({ behavior: "smooth" });
   }
 
-  // Expose callbacks on window so ossauth2.js (type="module") can find them
   window.AUTH_APPROVED = function (details) {
-    loadPaymentPortal();
+    loadPaymentPortal(details);
   };
 
   window.AUTH_PENDING = function (details) {
