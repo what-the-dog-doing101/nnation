@@ -1230,7 +1230,7 @@
       document.head.appendChild(authScript);
     }
 
-   restorePendingRegistration();
+    restorePendingRegistration();
 
     function handleInitialRoute() {
       const searchParams = new URLSearchParams(window.location.search);
@@ -1243,7 +1243,6 @@
       if (ticket) {
         restorePendingRegistration();
 
-        // Move ticket to window.location.search if ossauth2.js reads it from search
         if (!searchParams.has("ticket")) {
           const newUrl =
             window.location.pathname +
@@ -1285,6 +1284,7 @@
         }
       }
     }
+
     if (document.readyState === "loading") {
       window.addEventListener("DOMContentLoaded", handleInitialRoute);
     } else {
@@ -1293,4 +1293,3 @@
   </script>
 </body>
 </html>
- 
