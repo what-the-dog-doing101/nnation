@@ -1286,9 +1286,10 @@ onValue(ref(db, 'site_content'), (snapshot) => {
             fullBanner.remove();
           }
 
-          // Unlock buttons
+          // Unlock and enable buttons
           registerButtons.forEach(btn => {
             btn.removeAttribute('disabled');
+            btn.style.pointerEvents = 'auto'; // FIX: Force pointer events back on!
             btn.classList.remove('opacity-50', 'blur-[0.5px]', 'cursor-not-allowed', 'pointer-events-none', 'bg-slate-400');
             btn.classList.add('bg-brand-red', 'hover:bg-brand-redLight');
             
@@ -1311,6 +1312,7 @@ onValue(ref(db, 'site_content'), (snapshot) => {
 
           registerButtons.forEach(btn => {
             btn.setAttribute('disabled', 'true');
+            btn.style.pointerEvents = 'none';
             btn.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none', 'bg-slate-400');
             btn.classList.remove('bg-brand-red', 'hover:bg-brand-redLight');
             
