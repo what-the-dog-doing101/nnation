@@ -1139,11 +1139,12 @@
 
     restorePendingRegistration();
 
-    function handleInitialRoute() {
+  // 1. Update handleInitialRoute so it doesn't trap users in Step 3 if they already finished verification
+function handleInitialRoute() {
   const params = new URLSearchParams(window.location.search);
 
-  // If there is an active authentication ticket in the URL, go to Step 3
-  if (params.has("ticket")) {
+  // If there is an active ticket AND we haven't completed verification yet
+  if (params.has("ticket") && !window.verificationCompleted) {
     restorePendingRegistration();
     document.getElementById("viewHome").classList.add("hidden");
     document.getElementById("viewRegister").classList.remove("hidden");
@@ -1157,8 +1158,12 @@
       authScriptLoaded = true;
     }
   } 
-  // Otherwise, clear any old pending session loops and load normally
   else {
+    // Clean URL if ticket was processed
+    if (params.has("ticket")) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    
     clearPendingRegistration();
     if (window.location.hash === "#register") {
       switchView("register");
@@ -1166,6 +1171,30 @@
       switchView("home");
     }
   }
+}
+
+// 2. When verification finishes successfully, call this function to move to Step 4 (Payment)
+function handleVerificationSuccess() {
+  window.verificationCompleted = true;
+
+  // Clean the ?ticket= from the browser URL bar so it doesn't loop on refresh
+  window.history.replaceState({}, document.title, window.location.pathname);
+
+  console.log("Verification successful! Moving to Payment (Step 4)...");
+
+  // Hide Step 3, Show Step 4 (Payment)
+  const step3 = document.getElementById("step3AuthGate");
+  const step4 = document.getElementById("step4PaymentSection") || document.getElementById("paymentView");
+
+  if (step3) step3.classList.add("hidden");
+  if (step4) {
+    step4.classList.remove("hidden");
+    updateStepTracker(4); // If you have a step tracker indicator
+  } else {
+    console.error("Payment section element not found in HTML!");
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
     if (document.readyState === "loading") {
       window.addEventListener("DOMContentLoaded", handleInitialRoute);
