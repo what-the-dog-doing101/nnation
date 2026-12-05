@@ -852,7 +852,7 @@ window.toggleCashNote = toggleCashNote;
       updateStepTracker(2);
       document.getElementById("waiverCamperNameDisplay").textContent = cachedFormData.camperName || "Camper";
       waiverSection.scrollIntoView({ behavior: "smooth" });
-    }
+    
 
     // STEP 2: Waiver Submit -> Save to Firebase & Storage -> Move to Step 3 Auth Gate
     async function handleWaiverSubmit(event) {
