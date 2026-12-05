@@ -1168,59 +1168,42 @@
     }
   
   </script>
- <!-- 1. Load Firebase SDKs FIRST -->
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-
-<!-- 2. Initialize and Listen for Real-Time Updates -->
+ 
 <script>
-  // Initialize Firebase (if not already initialized elsewhere)
-  const firebaseConfig = {
-    apiKey: "AIzaSyC9dLDPLW557-dgR-wXcXavxdbZfomey0Y",
-    authDomain: "neville-nation-basketball.firebaseapp.com",
-    databaseURL: "https://neville-nation-basketball-default-rtdb.firebaseio.com",
-    projectId: "neville-nation-basketball",
-    storageBucket: "neville-nation-basketball.firebasestorage.app",
-    messagingSenderId: "720405881",
-    appId: "1:720405881:web:77c09c092c5902360f5ba8"
-  };
+import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
 
-  if (!firebase.apps.length) {
-    firebase.initializeApp(firebaseConfig);
+// Get database instance using your already initialized app (or default app)
+const db = getDatabase();
+
+// Listen for real-time changes under 'site_content'
+onValue(ref(db, 'site_content'), (snapshot) => {
+  const data = snapshot.val();
+  if (!data) return;
+
+  // 1. Update Location Name & Address
+  if (data.locationName) {
+    const locTitle = document.getElementById('locationTitle');
+    if (locTitle) locTitle.textContent = data.locationName;
+  }
+  if (data.locationAddress) {
+    const locAddr = document.getElementById('locationAddress');
+    if (locAddr) locAddr.textContent = data.locationAddress;
   }
 
-  const db = firebase.database();
+  // 2. Update Coaches dynamically
+  if (data.coaches && Array.isArray(data.coaches)) {
+    data.coaches.forEach((coach, idx) => {
+      const coachNum = idx + 1;
+      const nameEl = document.getElementById(`coach${coachNum}Name`);
+      const subEl = document.getElementById(`coach${coachNum}Sub`);
+      const descEl = document.getElementById(`coach${coachNum}Desc`);
 
-  // Real-time listener to update text elements instantly
-  db.ref('site_content').on('value', snapshot => {
-    const data = snapshot.val();
-    if (!data) return;
-
-    // Update Location Name & Address
-    if (data.locationName) {
-      const locTitle = document.getElementById('locationTitle');
-      if (locTitle) locTitle.textContent = data.locationName;
-    }
-    if (data.locationAddress) {
-      const locAddr = document.getElementById('locationAddress');
-      if (locAddr) locAddr.textContent = data.locationAddress;
-    }
-
-    // Update Coaches dynamically
-    if (data.coaches && Array.isArray(data.coaches)) {
-      data.coaches.forEach((coach, idx) => {
-        const coachNum = idx + 1;
-        const nameEl = document.getElementById(`coach${coachNum}Name`);
-        const subEl = document.getElementById(`coach${coachNum}Sub`);
-        const descEl = document.getElementById(`coach${coachNum}Desc`);
-
-        if (nameEl && coach.name) nameEl.textContent = coach.name;
-        if (subEl && coach.sub) subEl.textContent = coach.sub;
-        if (descEl && coach.desc) descEl.textContent = coach.desc;
-      });
-    }
-  });
-</script>
+      if (nameEl && coach.name) nameEl.textContent = coach.name;
+      if (subEl && coach.sub) subEl.textContent = coach.sub;
+      if (descEl && coach.desc) descEl.textContent = coach.desc;
+    });
+  }
+});
 </script>
 </body>
 </html>
