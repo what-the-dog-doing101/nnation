@@ -12,13 +12,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
-  <!-- Load EmailJS SDK -->
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
-  <script type="text/javascript">
-    (function(){
-      emailjs.init("YOUR_EMAILJS_PUBLIC_KEY");
-    })();
-  </script>
+<!-- Load EmailJS SDK -->
+<script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+<script type="text/javascript">
+  (function() { emailjs.init("wRW_7m8J7a514jhvb"); })();
+</script>
   <script>
     tailwind.config = {
       theme: {
@@ -648,7 +646,6 @@
   var currentRegId = null;
   var authFinished = false;
 
-  // Helper to save/restore pending registration reliably across tabs & reloads
   function savePendingRegistration(regId, formData) {
     try {
       localStorage.setItem("nn_pending_reg_id", regId);
@@ -729,10 +726,9 @@
     window.scrollTo(0, 0);
   }
 
-  // Restore immediately when script runs (before ossauth2.js can fire)
   restorePendingRegistration();
 
-  window.addEventListener("DOMContentLoaded", function () {
+  function handleInitialRoute() {
     restorePendingRegistration();
     const params = new URLSearchParams(window.location.search);
 
@@ -753,7 +749,13 @@
     } else {
       switchView("home");
     }
-  });
+  }
+
+  if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", handleInitialRoute);
+  } else {
+    handleInitialRoute();
+  }
 
   window.AUTH_ENABLED = 1;
   window.AUTH_APP_NAME = "Neville Nation";
@@ -779,12 +781,52 @@
     retryBtn.classList.toggle("hidden", !showRetry);
   }
 
-  // STEP 1: Details Submit -> Move to Step 2 Waiver
+  async function waitForDB(maxWaitMs = 3000) {
+    const start = Date.now();
+    while (!window.nevilleDB && Date.now() - start < maxWaitMs) {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    return window.nevilleDB;
+  }
+
+  // STEP 1: Details Submit -> Block duplicate email until cleared/archived -> Move to Step 2 Waiver
   async function handleDetailsSubmit(event) {
     event.preventDefault();
     if (window.CAMP_SOLD_OUT) {
       alert("Camp is currently sold out!");
       return;
+    }
+
+    const enteredEmail = document.getElementById("parentEmailInput").value.trim().toLowerCase();
+
+    const dbHandle = await waitForDB();
+    if (dbHandle) {
+      try {
+        const { db, ref, get } = dbHandle;
+        const regsSnap = await get(ref(db, "registrations"));
+        if (regsSnap.exists()) {
+          const allRegs = Object.values(regsSnap.val());
+          const duplicate = allRegs.find(
+            (r) =>
+              r &&
+              r.status !== "Archived" &&
+              (r.parentEmail || "").trim().toLowerCase() === enteredEmail
+          );
+
+          if (duplicate) {
+            alert(
+              "This email (" +
+                enteredEmail +
+                ") has already been used to register for this year's camp (Tracking ID: " +
+                (duplicate.registrationId || "Pending") +
+                "). Please contact Coach Neville if you need to make changes."
+            );
+            return;
+          }
+        }
+      } catch (err) {
+        console.error("Duplicate email check error:", err);
+      }
     }
 
     const selectedPayment = document.querySelector('input[name="paymentMethod"]:checked');
@@ -831,9 +873,10 @@
 
     savePendingRegistration(uniqueRegId, cachedFormData);
 
+    const dbHandle = await waitForDB();
     try {
-      if (window.nevilleDB) {
-        const { db, ref, set } = window.nevilleDB;
+      if (dbHandle) {
+        const { db, ref, set } = dbHandle;
         await set(ref(db, "registrations/" + uniqueRegId), cachedFormData);
       }
     } catch (err) {
@@ -850,15 +893,6 @@
     }
 
     authGate.scrollIntoView({ behavior: "smooth" });
-  }
-
-  // Helper: wait briefly for window.nevilleDB if module script is still loading
-  async function waitForDB(maxWaitMs = 3000) {
-    const start = Date.now();
-    while (!window.nevilleDB && Date.now() - start < maxWaitMs) {
-      await new Promise((r) => setTimeout(r, 100));
-    }
-    return window.nevilleDB;
   }
 
   // STEP 4: LOAD PAYMENT PORTAL & EMAILJS CONFIRMATION
@@ -889,7 +923,6 @@
       if (dbHandle) {
         const { db, ref, get, update, onValue } = dbHandle;
 
-        // 1. If we have currentRegId but missing cachedFormData, fetch it from Firebase
         if (currentRegId && !cachedFormData) {
           const regSnap = await get(ref(db, "registrations/" + currentRegId));
           if (regSnap.exists()) {
@@ -897,14 +930,11 @@
           }
         }
 
-        // 2. If BOTH currentRegId and cachedFormData are missing (e.g. opened in new browser/tab),
-        // find the most recent "Pending Verification" registration in Firebase
         if (!currentRegId && !cachedFormData) {
           const allRegsSnap = await get(ref(db, "registrations"));
           if (allRegsSnap.exists()) {
             const verifiedEmail = authDetails && authDetails.email ? authDetails.email.toLowerCase().trim() : null;
             const entries = Object.values(allRegsSnap.val()).filter((r) => r && r.status === "Pending Verification");
-            // Prefer exact email match if ossauth2 provided email, otherwise pick the latest timestamp
             entries.sort((a, b) => (b.waiverTimestamp || b.timestamp || 0) - (a.waiverTimestamp || a.timestamp || 0));
             const match = verifiedEmail
               ? entries.find((r) => (r.parentEmail || "").toLowerCase().trim() === verifiedEmail) || entries[0]
@@ -949,7 +979,7 @@
           cash_note: cachedFormData ? (cachedFormData.cashNote || "None") : "None"
         };
 
-        emailjs.send("service_default", "template_d9nww2j", templateParams).then(
+        emailjs.send("service_ds00gum", "template_d9nww2j", templateParams).then(
           function (response) {
             console.log("SUCCESS! Confirmation email sent.", response.status, response.text);
           },
@@ -976,7 +1006,7 @@
               const emailData = snap.val();
               if (emailData.resendRequested === true) {
                 const newCount = (emailData.sentCount || 1) + 1;
-                emailjs.send("service_default", "template_d9nww2j", templateParams);
+                emailjs.send("service_ds00gum", "template_d9nww2j", templateParams);
                 await update(ref(db, "registrations/" + currentRegId + "/confirmationEmail"), {
                   resendRequested: false,
                   sentCount: newCount,
