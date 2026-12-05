@@ -1113,7 +1113,7 @@
       });
     }
 
-    function loadAuthScript() {
+   function loadAuthScript() {
   if (Number(window.AUTH_ENABLED) === 0) {
     window.AUTH_DISABLED();
     return;
@@ -1124,7 +1124,8 @@
   var authScript = document.createElement("script");
   authScript.id = "ossAuthScript";
   authScript.src = AUTH_SCRIPT_URL;
-  // Remove authScript.type = "module"; unless ossauth2.js explicitly uses import/export
+  authScript.type = "module"; // <--- ADD THIS LINE BACK TO SUPPORT IMPORTS
+  
   authScript.onerror = function () {
     setAuthState(
       "Could not load verification",
