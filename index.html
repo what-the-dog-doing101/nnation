@@ -1168,19 +1168,35 @@
     }
   
   </script>
-  <!-- Load Firebase App and Database SDKs (Compat Version) -->
+ <!-- 1. Load Firebase SDKs FIRST -->
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
-  <script>
-  // Ensure Firebase database reference is active
+
+<!-- 2. Initialize and Listen for Real-Time Updates -->
+<script>
+  // Initialize Firebase (if not already initialized elsewhere)
+  const firebaseConfig = {
+    apiKey: "AIzaSyC9dLDPLW557-dgR-wXcXavxdbZfomey0Y",
+    authDomain: "neville-nation-basketball.firebaseapp.com",
+    databaseURL: "https://neville-nation-basketball-default-rtdb.firebaseio.com",
+    projectId: "neville-nation-basketball",
+    storageBucket: "neville-nation-basketball.firebasestorage.app",
+    messagingSenderId: "720405881",
+    appId: "1:720405881:web:77c09c092c5902360f5ba8"
+  };
+
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+
   const db = firebase.database();
 
-  // Listen for real-time updates from Firebase under 'site_content'
+  // Real-time listener to update text elements instantly
   db.ref('site_content').on('value', snapshot => {
     const data = snapshot.val();
     if (!data) return;
 
-    // 1. Update Location Title & Address
+    // Update Location Name & Address
     if (data.locationName) {
       const locTitle = document.getElementById('locationTitle');
       if (locTitle) locTitle.textContent = data.locationName;
@@ -1190,9 +1206,8 @@
       if (locAddr) locAddr.textContent = data.locationAddress;
     }
 
-    // 2. Update Coaches (Supports individual coach IDs or dynamic array rendering)
+    // Update Coaches dynamically
     if (data.coaches && Array.isArray(data.coaches)) {
-      // If your HTML uses individual IDs like coach1Name, coach2Name, coach3Name:
       data.coaches.forEach((coach, idx) => {
         const coachNum = idx + 1;
         const nameEl = document.getElementById(`coach${coachNum}Name`);
@@ -1203,16 +1218,9 @@
         if (subEl && coach.sub) subEl.textContent = coach.sub;
         if (descEl && coach.desc) descEl.textContent = coach.desc;
       });
-
-      // Alternatively, if you are using a container ID like 'coachesContainer', 
-      // this will also rebuild/update the cards dynamically:
-      const container = document.getElementById('coachesContainer');
-      if (container && data.coaches.length > 0) {
-        // If you want to update just text contents safely without destroying layout:
-        // (The above loop already updates coach1Name, coach2Name, coach3Name directly)
-      }
     }
   });
+</script>
 </script>
 </body>
 </html>
