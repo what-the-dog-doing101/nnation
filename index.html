@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Neville Nation Basketball Camp</title>
+  <title>Neville Nation | Official Website</title>
   <!-- Favicon from your GitHub repository -->
   <link rel="icon" type="image/jpeg" href="image_9845ca66.jpg">
   <!-- Load Tailwind CSS -->
@@ -40,9 +40,9 @@
   <!-- Header / Navigation -->
   <header class="sticky top-0 z-40 bg-brand-navy/95 backdrop-blur-md border-b border-brand-navyBorder text-white">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
-      <a href="#" onclick="switchView('home')" class="flex items-center gap-3 group cursor-pointer">
+      <a href="#" onclick="switchView('home'); return false;" class="flex items-center gap-3 group cursor-pointer">
         <!-- Logo from your GitHub repository -->
-        <img src="IMG_2677.png" alt="Neville Nation Logo" class="w-12 h-12 rounded-xl object-cover shadow-sm">
+        <img src="IMG_2677.png" alt="Neville Nation Logo" class="w-12 h-12 rounded-xl object-cover shadow-sm bg-brand-red/20 p-1">
         <div>
           <div class="font-display text-xl sm:text-2xl tracking-wide uppercase leading-none text-white">
             Neville Nation
@@ -192,14 +192,15 @@
           </div>
 
           <div class="lg:col-span-5">
-            <div class="bg-gradient-to-br from-brand-navy to-brand-navyCard text-white rounded-3xl p-8 border border-brand-navyBorder shadow-xl">
-              <div class="w-24 h-24 mx-auto rounded-2xl bg-white/5 border-2 border-dashed border-brand-redLight flex items-center justify-center text-center p-2 mb-6">
-                <img src="IMG_2677.png" alt="Logo" class="max-h-full object-contain">
+            <div class="bg-gradient-to-br from-brand-navy to-brand-navyCard text-white rounded-3xl p-8 border border-brand-navyBorder shadow-xl text-center">
+              <div class="w-32 h-32 mx-auto rounded-2xl bg-white/5 border-2 border-dashed border-brand-redLight flex items-center justify-center p-2 mb-6">
+                <!-- Logo from your GitHub repository -->
+                <img src="IMG_2677.png" alt="Neville Nation Logo" class="max-h-full max-w-full object-contain">
               </div>
-              <h3 class="font-display text-2xl uppercase text-center tracking-wide mb-3">
+              <h3 class="font-display text-2xl uppercase tracking-wide mb-3">
                 Hard Work &amp; Discipline
               </h3>
-              <ul class="space-y-3 text-sm text-slate-300 mt-6 border-t border-white/10 pt-6">
+              <ul class="space-y-3 text-sm text-slate-300 mt-6 border-t border-white/10 pt-6 text-left">
                 <li class="flex items-center gap-3">
                   <span class="w-2 h-2 rounded-full bg-brand-redLight"></span>
                   <span>High-rep skill stations &amp; drills</span>
@@ -393,10 +394,17 @@
       window.scrollTo(0, 0);
     }
 
+    // Check on load if returning from email verification ticket or hash
     window.addEventListener("DOMContentLoaded", function() {
       const params = new URLSearchParams(window.location.search);
       if (params.has("ticket") || window.location.hash === "#register") {
         switchView("register");
+        // Clean up URL parameters so it doesn't trigger loops
+        if (params.has("ticket")) {
+          window.history.replaceState({}, document.title, window.location.pathname + "#register");
+        }
+      } else {
+        switchView("home");
       }
     });
 
