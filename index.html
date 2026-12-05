@@ -703,25 +703,40 @@ window.toggleCashNote = toggleCashNote;
     }
 
     function switchView(viewName) {
-      document.getElementById("viewHome").classList.add("hidden");
-      document.getElementById("viewRegister").classList.add("hidden");
+  const homeView = document.getElementById("viewHome");
+  const registerView = document.getElementById("viewRegister");
 
-      if (viewName === "home") {
-        document.getElementById("viewHome").classList.remove("hidden");
-      } else if (viewName === "register") {
-        document.getElementById("viewRegister").classList.remove("hidden");
-        if (window.CAMP_SOLD_OUT) {
-          document.getElementById("soldOutBanner").classList.remove("hidden");
-          document.getElementById("step1DetailsSection").classList.add("hidden");
-          document.getElementById("stepTracker").classList.add("hidden");
-        } else if (!authFinished) {
-          document.getElementById("step1DetailsSection").classList.remove("hidden");
-          updateStepTracker(1);
-        }
-      }
-      window.scrollTo(0, 0);
+  if (viewName === "register") {
+    if (homeView) homeView.classList.add("hidden");
+    if (registerView) registerView.classList.remove("hidden");
+
+    // Ensure Step 1 is unhidden so #register isn't a blank container
+    const step1 = document.getElementById("step1DetailsSection");
+    const step2 = document.getElementById("step2WaiverSection");
+    const step3 = document.getElementById("step3AuthGate");
+    const step4 = document.getElementById("step4PaymentSection") || document.getElementById("paymentView");
+
+    if (step1) step1.classList.remove("hidden");
+    if (step2) step2.classList.add("hidden");
+    if (step3) step3.classList.add("hidden");
+    if (step4) step4.classList.add("hidden");
+
+    if (typeof updateStepTracker === "function") {
+      updateStepTracker(1);
     }
 
+    window.location.hash = "register";
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  } else {
+    if (registerView) registerView.classList.add("hidden");
+    if (homeView) homeView.classList.remove("hidden");
+
+    if (window.location.hash === "#register") {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+}
     window.AUTH_ENABLED = 1;
     window.AUTH_APP_NAME = "Neville Nation";
     window.AUTH_PRIMARY_COLOR = "#2563eb";
