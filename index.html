@@ -1178,82 +1178,38 @@
 <script type="module">
 import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
 
-  document.addEventListener("DOMContentLoaded", () => {
-    // Ensure Firebase is initialized
-    if (!firebase.apps.length) {
-      const firebaseConfig = {
-        apiKey: "AIzaSyC9dLDPLW557-dgR-wXcXavxdbZfomey0Y",
-        authDomain: "neville-nation-basketball.firebaseapp.com",
-        databaseURL: "https://neville-nation-basketball-default-rtdb.firebaseio.com",
-        projectId: "neville-nation-basketball",
-        storageBucket: "neville-nation-basketball.firebasestorage.app",
-        messagingSenderId: "720405881",
-        appId: "1:720405881:web:77c09c092c5902360f5ba8"
-      };
-      firebase.initializeApp(firebaseConfig);
-    }
+// Get database instance using your already initialized app (or default app)
+const db = getDatabase();
 
-    const db = firebase.database();
+// Listen for real-time changes under 'site_content'
+onValue(ref(db, 'site_content'), (snapshot) => {
+  const data = snapshot.val();
+  if (!data) return;
 
-    // 1. REAL-TIME SITE CONTENT UPDATER
-    db.ref('site_content').on('value', snapshot => {
-      const data = snapshot.val();
-      if (!data) return;
+  // 1. Update Location Name & Address
+  if (data.locationName) {
+    const locTitle = document.getElementById('locationTitle');
+    if (locTitle) locTitle.textContent = data.locationName;
+  }
+  if (data.locationAddress) {
+    const locAddr = document.getElementById('locationAddress');
+    if (locAddr) locAddr.textContent = data.locationAddress;
+  }
 
-      if (data.locationName) {
-        const locTitle = document.getElementById('locationTitle');
-        if (locTitle) locTitle.textContent = data.locationName;
-      }
-      if (data.locationAddress) {
-        const locAddr = document.getElementById('locationAddress');
-        if (locAddr) locAddr.textContent = data.locationAddress;
-      }
-      if (data.campDates) {
-        const datesEl = document.getElementById('campDatesDisplay');
-        if (datesEl) datesEl.textContent = data.campDates;
-      }
+  // 2. Update Coaches dynamically
+  if (data.coaches && Array.isArray(data.coaches)) {
+    data.coaches.forEach((coach, idx) => {
+      const coachNum = idx + 1;
+      const nameEl = document.getElementById(`coach${coachNum}Name`);
+      const subEl = document.getElementById(`coach${coachNum}Sub`);
+      const descEl = document.getElementById(`coach${coachNum}Desc`);
+
+      if (nameEl && coach.name) nameEl.textContent = coach.name;
+      if (subEl && coach.sub) subEl.textContent = coach.sub;
+      if (descEl && coach.desc) descEl.textContent = coach.desc;
     });
-
-    // 2. CAPACITY CHECK, BANNER INJECTION & BUTTON LOCK
-    Promise.all([
-      db.ref('site_content/maxCapacity').once('value'),
-      db.ref('registrations').once('value')
-    ]).then(([capSnap, regSnap]) => {
-      const maxCapacity = capSnap.exists() ? parseInt(capSnap.val(), 10) : 50;
-      const regs = regSnap.exists() ? regSnap.val() : {};
-      const currentCount = Object.keys(regs).length;
-
-      // If registrations meet or exceed capacity limit
-      if (currentCount >= maxCapacity) {
-        
-        // A. Insert Top Banner Notice
-        const topBanner = document.createElement('div');
-        topBanner.className = "bg-brand-red text-white text-center py-3 px-4 font-bold text-sm uppercase tracking-wider sticky top-0 z-50 shadow-md";
-        topBanner.textContent = "Registration full. We would love to see you next year!";
-        document.body.prepend(topBanner);
-
-        // B. Target and Blur/Disable All Registration Buttons
-        const registerButtons = document.querySelectorAll('#heroRegisterBtn, #navRegisterBtn, #bannerRegisterBtn, .register-btn');
-        
-        registerButtons.forEach(btn => {
-          if (btn) {
-            btn.disabled = true;
-            // Apply blur, opacity reduction, and pointer blocking
-            btn.classList.add('opacity-50', 'blur-[0.5px]', 'cursor-not-allowed', 'pointer-events-none', 'bg-slate-400');
-            btn.classList.remove('bg-brand-red', 'hover:bg-brand-redLight', 'bg-brand-navy');
-            btn.textContent = 'Camp Full — Waitlist Only';
-            
-            // Prevent click actions entirely
-            btn.onclick = function(e) {
-              e.preventDefault();
-              alert("We have reached full capacity for Neville Nation Basketball Camp! Registration is closed.");
-            };
-          }
-        });
-      }
-    });
-  });
+  }
+});
 </script>
-
 </body>
 </html>
