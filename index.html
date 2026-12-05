@@ -161,8 +161,8 @@
           <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
             <h3 class="font-bold text-lg text-brand-navy mb-2">Location</h3>
             <p class="text-sm text-slate-600 leading-relaxed">
-              <strong class="text-slate-900 block mb-1">Indoor Court</strong>
-              Full premium indoor gymnasium facility.
+              <strong class="text-slate-900 block mb-1" id="locationTitle">Parr's Ridge Elementary</strong>
+              <span id="locationAddress">202 Watersville Road, Mount Airy, MD 21771</span>
             </p>
           </div>
 
@@ -313,7 +313,7 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="coachesContainer">
-          <!-- Coach Noah (Dynamic Default) -->
+          <!-- Coach Noah -->
           <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
             <div>
               <span class="inline-block bg-brand-red/10 text-brand-red text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md mb-3">
@@ -328,7 +328,7 @@
             <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-400 font-medium">Head Instructor</div>
           </div>
 
-          <!-- Coach Michael (Dynamic Default) -->
+          <!-- Coach Michael -->
           <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
             <div>
               <span class="inline-block bg-brand-navy/10 text-brand-navy text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md mb-3">
@@ -343,7 +343,7 @@
             <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-400 font-medium">Assistant Coach</div>
           </div>
 
-          <!-- Coach Derek (Dynamic Default) -->
+          <!-- Coach Derek -->
           <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
             <div>
               <span class="inline-block bg-brand-navy/10 text-brand-navy text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md mb-3">
@@ -388,7 +388,7 @@
     <!-- ================= VIEW 2: REGISTRATION -> AUTH -> WAIVER -> PAYMENT ================= -->
     <div id="viewRegister" class="hidden py-8 sm:py-12 px-4 max-w-xl mx-auto">
       
-      <!-- Sold Out / Capacity Reached Banner (Toggled dynamically via Firebase) -->
+      <!-- Sold Out / Capacity Reached Banner -->
       <div id="soldOutBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-8 text-center shadow-lg mb-6">
         <div class="inline-block bg-amber-100 text-amber-800 text-xs font-bold uppercase px-3 py-1 rounded-full mb-3">Camp Full</div>
         <h2 class="font-display text-3xl font-bold uppercase text-brand-navy mb-2">We Would Love to See You Next Year!</h2>
@@ -548,7 +548,7 @@
     const db = getDatabase(app);
     window.nevilleDB = { db, ref, get, push, set, onValue };
 
-    // Load Dynamic Bios & Settings & Check Capacity on Load
+    // Load Dynamic Bios, Settings (Location, Capacity, etc.) on Load
     async function initFirebaseSync() {
       try {
         // 1. Load Bios
@@ -573,15 +573,18 @@
           }
         }
 
-        // 2. Check Capacity and Reg Count
+        // 2. Load Settings (Location & Capacity) and check Reg Count
         const settingsRef = ref(db, 'settings');
         const regsRef = ref(db, 'registrations');
         
         const [settingsSnap, regsSnap] = await Promise.all([get(settingsRef), get(regsRef)]);
         
         let capacity = 50; // Default limit
-        if (settingsSnap.exists() && settingsSnap.val().capacity) {
-          capacity = Number(settingsSnap.val().capacity);
+        if (settingsSnap.exists()) {
+          const val = settingsSnap.val();
+          if (val.capacity) capacity = Number(val.capacity);
+          if (val.locationName) document.getElementById('locationTitle').textContent = val.locationName;
+          if (val.locationAddress) document.getElementById('locationAddress').textContent = val.locationAddress;
         }
 
         let regCount = 0;
@@ -590,11 +593,9 @@
         }
 
         if (regCount >= capacity) {
-          // Trigger Sold Out Mode
           window.CAMP_SOLD_OUT = true;
           document.getElementById('soldOutBanner').classList.remove('hidden');
           document.getElementById('protectedCampForm').classList.add('hidden');
-          // Update buttons
           ['heroRegisterBtn', 'bannerRegisterBtn', 'bottomRegisterBtn', 'navRegisterBtn'].forEach(id => {
             const btn = document.getElementById(id);
             if (btn) {
@@ -612,6 +613,18 @@
   </script>
 
   <script>
+    // --- UNIQUE ID & DEV BYPASS CONFIGURATION ---
+    window.DEV_BYPASS_AUTH = true; // Set to false when ready for production
+
+    function generateRegistrationID() {
+      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+      let id = "NN-";
+      for (let i = 0; i < 8; i++) {
+        id += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return id;
+    }
+
     // --- VIEW CONTROLLER ---
     var authScriptLoaded = false;
     var cachedFormData = null;
@@ -651,7 +664,7 @@
       }
     });
 
-    // --- STEP 1: FORM SUBMIT -> SAVE STATS TO FIREBASE & TRIGGER AUTH GATE ---
+    // --- STEP 1: FORM SUBMIT -> SAVE UNIQUE ID & STATS TO FIREBASE ---
     async function handleRegistrationSubmit(event) {
       event.preventDefault();
       
@@ -660,7 +673,31 @@
         return;
       }
 
+      const parentEmailVal = document.getElementById("parentEmailInput").value.trim();
+
+      if (!window.DEV_BYPASS_AUTH) {
+        try {
+          if (window.nevilleDB) {
+            const { db, ref, get } = window.nevilleDB;
+            const regsSnap = await get(ref(db, 'registrations'));
+            if (regsSnap.exists()) {
+              const allRegs = regsSnap.val();
+              const existing = Object.values(allRegs).find(r => r.parentEmail === parentEmailVal && r.status !== "Archived");
+              if (existing) {
+                alert("An active registration already exists for this email address. Please use a unique email or contact Coach Noah.");
+                return;
+              }
+            }
+          }
+        } catch (err) {
+          console.error("Duplicate check error:", err);
+        }
+      }
+
+      const uniqueRegId = generateRegistrationID();
+
       cachedFormData = {
+        registrationId: uniqueRegId,
         camperName: document.getElementById("camperName").value.trim(),
         camperDOB: document.getElementById("camperDOB").value,
         camperGrade: document.getElementById("camperGrade").value,
@@ -668,7 +705,7 @@
         parentAddress: document.getElementById("parentAddress").value.trim(),
         parentPhone: document.getElementById("parentPhone").value.trim(),
         homePhone: document.getElementById("homePhone").value.trim(),
-        parentEmail: document.getElementById("parentEmailInput").value.trim(),
+        parentEmail: parentEmailVal,
         shirtSize: document.getElementById("shirtSize").value,
         medicalNotes: document.getElementById("medicalNotes").value.trim(),
         waiverAgreed: false,
@@ -678,14 +715,18 @@
 
       try {
         if (window.nevilleDB) {
-          const { db, ref, push, set } = window.nevilleDB;
-          const regsRef = ref(db, 'registrations');
-          const newRegRef = push(regsRef);
-          currentRegId = newRegRef.key;
-          await set(newRegRef, cachedFormData);
+          const { db, ref, set } = window.nevilleDB;
+          await set(ref(db, 'registrations/' + uniqueRegId), cachedFormData);
+          currentRegId = uniqueRegId;
         }
       } catch (err) {
         console.error("Database save error:", err);
+      }
+
+      if (window.DEV_BYPASS_AUTH) {
+        document.getElementById("protectedCampForm").classList.add("hidden");
+        unlockWaiver(parentEmailVal);
+        return;
       }
 
       // Hide form, show Auth Gate
@@ -770,7 +811,7 @@
       await loadPaymentPortal();
     }
 
-    // --- STEP 4: LOAD PAYMENT PORTAL FROM FIREBASE DEFAULTS ---
+    // --- STEP 4: LOAD PAYMENT PORTAL WITH UNIQUE ID TRACEABILITY ---
     async function loadPaymentPortal() {
       let venmoHandle = "Noah-Neville";
       let tuitionAmount = "315.00";
@@ -789,9 +830,14 @@
             if (val.coachContact) coachContact = val.coachContact;
             if (val.address) campAddress = val.address;
           }
+
+          if (currentRegId) {
+            await set(ref(db, 'registrations/' + currentRegId + '/paymentAttempted'), true);
+            await set(ref(db, 'registrations/' + currentRegId + '/status'), "Attempted Venmo Payment");
+          }
         }
       } catch (err) {
-        console.error("Failed to load Firebase settings (using defaults):", err);
+        console.error("Failed to load Firebase settings or log payment attempt:", err);
       }
 
       document.getElementById("displayTuition").textContent = tuitionAmount;
@@ -800,11 +846,13 @@
       document.getElementById("displayCoachContact").textContent = coachContact;
 
       var camperNameDisplay = cachedFormData ? cachedFormData.camperName : "Camper";
-      var venmoNote = encodeURIComponent("Neville Nation Basketball - Camp Tuition for " + camperNameDisplay);
+      var regIdDisplay = cachedFormData ? cachedFormData.registrationId : "NN-00000000";
+
+      var venmoNote = encodeURIComponent("Neville Nation Basketball - " + camperNameDisplay + " | ID: " + regIdDisplay);
       var venmoUrl = "https://account.venmo.com/pay?audience=private&amount=" + tuitionAmount + "&note=" + venmoNote + "&recipients=" + venmoHandle;
       
       document.getElementById("venmoPayButton").href = venmoUrl;
-      document.getElementById("venmoPayButton").textContent = "Pay $" + tuitionAmount + " via Venmo (@" + venmoHandle + ")";
+      document.getElementById("venmoPayButton").textContent = "Pay $" + tuitionAmount + " via Venmo (ID: " + regIdDisplay + ")";
       
       document.getElementById("paymentSection").classList.remove("hidden");
       document.getElementById("paymentSection").scrollIntoView({ behavior: 'smooth' });
