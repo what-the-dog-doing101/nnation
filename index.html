@@ -679,12 +679,11 @@
       } catch (e) {}
     }
 
-    function toggleCashNodeAnimation(event) {
-  const cashNode = document.getElementById('cashNodeAnimation');
-  if (!cashNode) return; // Exit cleanly if the element was removed from the DOM
-  
-  cashNode.classList.toggle('hidden');
+  // Safe placeholder for the removed cash note toggle
+function toggleCashNote() {
+  // Do nothing, element was removed from HTML
 }
+window.toggleCashNote = toggleCashNote;
 
     function updateStepTracker(activeStep) {
       for (let i = 1; i <= 4; i++) {
@@ -759,20 +758,21 @@
 
     // STEP 1: Details Submit -> Allow up to 5 different campers per email (block same camper/DOB or >5) -> Step 2 Waiver
     async function handleDetailsSubmit(event) {
-  event.preventDefault();
+  if (event) event.preventDefault();
+  
   if (window.CAMP_SOLD_OUT) {
     alert("Camp is currently sold out!");
     return;
   }
 
-  // Safely grab inputs with null checks to prevent crashes
+  // Safely grab inputs with individual null-checks
   const emailInput = document.getElementById("parentEmailInput");
   const nameInput = document.getElementById("camperName");
   const dobInput = document.getElementById("camperDOB");
 
   if (!emailInput || !nameInput || !dobInput) {
-    console.error("One or more required registration form inputs are missing from the DOM.");
-    alert("An error occurred loading the form fields. Please refresh the page.");
+    console.error("Missing required registration form inputs in DOM.");
+    alert("Form fields are not fully loaded. Please refresh the page.");
     return;
   }
 
@@ -794,7 +794,7 @@
             (r.parentEmail || "").trim().toLowerCase() === enteredEmail
         );
 
-        // 1. Block if the exact same camper (same name + DOB) is already registered under this email
+        // 1. Block if exact same camper is already registered under this email
         const duplicateCamper = activeForEmail.find(
           (r) =>
             (r.camperName || "").trim().toLowerCase() === enteredCamperName &&
@@ -814,12 +814,12 @@
           return;
         }
 
-        // 2. Block if 5 campers have already been registered under this email
+        // 2. Block if 5 campers already registered under this email
         if (activeForEmail.length >= 5) {
           alert(
             "This email (" +
               enteredEmail +
-              ") has reached the maximum of 5 camper registrations for this year's camp. Please contact Coach Neville if you need to register additional campers."
+              ") has reached the maximum of 5 camper registrations for this year's camp."
           );
           return;
         }
