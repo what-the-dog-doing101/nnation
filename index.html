@@ -1278,76 +1278,95 @@ onValue(ref(db, 'site_content'), (snapshot) => {
 
 // 4. Verify actual capacity: If under limit, unlock normal functionality and reveal info
 // --- CAPACITY & STATUS VERIFICATION ---
-    async function checkCampCapacity() {
-      try {
-        const [capSnap, regSnap] = await Promise.all([
-          get(ref(db, 'site_content/maxCapacity')),
-          get(ref(db, 'registrations'))
-        ]);
+  async function checkCampCapacity() {
+  try {
+    const [capSnap, regSnap] = await Promise.all([
+      get(ref(db, 'site_content/maxCapacity')),
+      get(ref(db, 'registrations'))
+    ]);
 
-        const maxCapacity = capSnap.exists() && capSnap.val() !== null ? parseInt(capSnap.val(), 10) : 50;
-        const regs = regSnap.exists() && regSnap.val() !== null ? regSnap.val() : {};
-        const currentCount = Object.keys(regs).length;
-
-        console.log(`Current Campers: ${currentCount} / Max Capacity: ${maxCapacity}`);
-
-        const fullBanner = document.getElementById('fullCampBanner');
-
-        // Find all register buttons/links on the page
-        const registerButtons = document.querySelectorAll('button[onclick*="register"], a[href*="register"], button[onclick*="switchView"]');
-
-        // If spots ARE available
-        if (currentCount < maxCapacity) {
-          // Remove full camp banner if it's currently showing
-          if (fullBanner) {
-            fullBanner.remove();
-          }
-
-          // Unlock and enable buttons
-          registerButtons.forEach(btn => {
-            btn.removeAttribute('disabled');
-            btn.style.pointerEvents = 'auto'; // FIX: Force pointer events back on!
-            btn.classList.remove('opacity-50', 'blur-[0.5px]', 'cursor-not-allowed', 'pointer-events-none', 'bg-slate-400');
-            btn.classList.add('bg-brand-red', 'hover:bg-brand-redLight');
-            
-            const span = btn.querySelector('span');
-            if (span) {
-              span.textContent = 'Register Camper';
-            } else if (btn.tagName === 'BUTTON' && !btn.querySelector('svg')) {
-              btn.textContent = 'Register Camper';
-            }
-          });
-        } else {
-          // If full, show full banner and lock buttons
-          if (!fullBanner) {
-            const topBanner = document.createElement('div');
-            topBanner.id = 'fullCampBanner';
-            topBanner.className = "bg-brand-red text-white text-center py-3 px-4 font-bold text-xs sm:text-sm uppercase tracking-wider sticky top-0 z-50 shadow-md";
-            topBanner.textContent = "Registration is currently full as we have reached our maximum camper capacity. Thank you for your support, and we would love to see you next year!";
-            document.body.prepend(topBanner);
-          }
-
-          registerButtons.forEach(btn => {
-            btn.setAttribute('disabled', 'true');
-            btn.style.pointerEvents = 'none';
-            btn.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none', 'bg-slate-400');
-            btn.classList.remove('bg-brand-red', 'hover:bg-brand-redLight');
-            
-            const span = btn.querySelector('span');
-            if (span) {
-              span.textContent = 'Camp Full';
-            } else if (btn.tagName === 'BUTTON' && !btn.querySelector('svg')) {
-              btn.textContent = 'Camp Full';
-            }
-          });
-        }
-      } catch (err) {
-        console.error("Error checking camp capacity:", err);
-      }
+    // Safely parse maxCapacity: if it's missing, null, 0, or NaN, default to 72
+    let maxCapacity = parseInt(capSnap.val(), 10);
+    if (!maxCapacity || isNaN(maxCapacity) || maxCapacity <= 0) {
+      maxCapacity = 72;
     }
 
-    // Run capacity check immediately on load
-    checkCampCapacity();
+    const regs = regSnap.exists() && regSnap.val() !== null ? regSnap.val() : {};
+    const currentCount = Object.keys(regs).length;
+
+    console.log(`CHECKING CAPACITY -> Current Campers: ${currentCount} / Max Capacity: ${maxCapacity}`);
+
+    const fullBanner = document.getElementById('fullCampBanner');
+    const registerButtons = document.querySelectorAll('a[href*="register"], a[href="#register"], button[onclick*="register"], .register-btn, #heroRegisterBtn, #navRegisterBtn, #bannerRegisterBtn, #bottomRegisterBtn, button[onclick*="switchView"]');
+
+    // If spots ARE available
+    if (currentCount < maxCapacity) {
+      console.log("Spots available! Unlocking buttons and hiding full banner.");
+      
+      if (fullBanner) {
+        fullBanner.remove();
+      }
+
+      // Reveal sensitive info
+      const sensitiveElements = document.querySelectorAll('#locationTitle, #locationAddress, #campDatesDisplay, .camp-pricing-info, .sensitive-camp-info');
+      sensitiveElements.forEach(el => {
+        if (el) el.classList.remove('hidden');
+      });
+
+      // Unlock buttons
+      registerButtons.forEach(btn => {
+        btn.removeAttribute('disabled');
+        btn.style.pointerEvents = 'auto';
+        btn.classList.remove('opacity-50', 'blur-[0.5px]', 'cursor-not-allowed', 'pointer-events-none', 'bg-slate-400');
+        btn.classList.add('bg-brand-red', 'hover:bg-brand-redLight');
+        
+        const span = btn.querySelector('span');
+        if (span) {
+          span.textContent = 'Register Camper';
+        } else if (btn.tagName === 'BUTTON' && !btn.querySelector('svg')) {
+          btn.textContent = 'Register Camper';
+        }
+
+        btn.onclick = function(e) {
+          e.preventDefault();
+          if (typeof switchView === 'function') {
+            switchView('register');
+          } else {
+            window.location.hash = 'register';
+          }
+        };
+      });
+    } else {
+      console.log("Camp is FULL!");
+      
+      if (!fullBanner) {
+        const topBanner = document.createElement('div');
+        topBanner.id = 'fullCampBanner';
+        topBanner.className = "bg-brand-red text-white text-center py-3 px-4 font-bold text-xs sm:text-sm uppercase tracking-wider sticky top-0 z-50 shadow-md";
+        topBanner.textContent = "Registration is currently full as we have reached our maximum camper capacity. Thank you for your support, and we would love to see you next year!";
+        document.body.prepend(topBanner);
+      }
+
+      registerButtons.forEach(btn => {
+        btn.setAttribute('disabled', 'true');
+        btn.style.pointerEvents = 'none';
+        btn.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none', 'bg-slate-400');
+        btn.classList.remove('bg-brand-red', 'hover:bg-brand-redLight');
+        
+        const span = btn.querySelector('span');
+        if (span) {
+          span.textContent = 'Camp Full';
+        } else if (btn.tagName === 'BUTTON' && !btn.querySelector('svg')) {
+          btn.textContent = 'Camp Full';
+        }
+      });
+    }
+  } catch (err) {
+    console.error("Error checking camp capacity:", err);
+  }
+}
+
+checkCampCapacity();
 </script>
 </body>
 </html>
