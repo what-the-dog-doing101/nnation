@@ -1260,7 +1260,8 @@ onValue(ref(db, 'site_content'), (snapshot) => {
 });
 
 // 4. Verify actual capacity: If under limit, unlock normal functionality and reveal info
-async function checkCampCapacity() {
+// --- CAPACITY & STATUS VERIFICATION ---
+    async function checkCampCapacity() {
       try {
         const [capSnap, regSnap] = await Promise.all([
           get(ref(db, 'site_content/maxCapacity')),
@@ -1275,6 +1276,9 @@ async function checkCampCapacity() {
 
         const fullBanner = document.getElementById('fullCampBanner');
 
+        // Find all register buttons/links on the page
+        const registerButtons = document.querySelectorAll('button[onclick*="register"], a[href*="register"], button[onclick*="switchView"]');
+
         // If spots ARE available
         if (currentCount < maxCapacity) {
           // Remove full camp banner if it's currently showing
@@ -1282,10 +1286,9 @@ async function checkCampCapacity() {
             fullBanner.remove();
           }
 
-          // Unlock ALL register buttons on the page by finding buttons with text or onclick matching registration
-          const registerButtons = document.querySelectorAll('button[onclick*="register"], a[href*="register"]');
+          // Unlock buttons
           registerButtons.forEach(btn => {
-            btn.disabled = false;
+            btn.removeAttribute('disabled');
             btn.classList.remove('opacity-50', 'blur-[0.5px]', 'cursor-not-allowed', 'pointer-events-none', 'bg-slate-400');
             btn.classList.add('bg-brand-red', 'hover:bg-brand-redLight');
             
@@ -1295,11 +1298,6 @@ async function checkCampCapacity() {
             } else if (btn.tagName === 'BUTTON' && !btn.querySelector('svg')) {
               btn.textContent = 'Register Camper';
             }
-
-            btn.onclick = function(e) {
-              e.preventDefault();
-              switchView('register');
-            };
           });
         } else {
           // If full, show full banner and lock buttons
@@ -1311,9 +1309,8 @@ async function checkCampCapacity() {
             document.body.prepend(topBanner);
           }
 
-          const registerButtons = document.querySelectorAll('button[onclick*="register"], a[href*="register"]');
           registerButtons.forEach(btn => {
-            btn.disabled = true;
+            btn.setAttribute('disabled', 'true');
             btn.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none', 'bg-slate-400');
             btn.classList.remove('bg-brand-red', 'hover:bg-brand-redLight');
             
@@ -1323,11 +1320,6 @@ async function checkCampCapacity() {
             } else if (btn.tagName === 'BUTTON' && !btn.querySelector('svg')) {
               btn.textContent = 'Camp Full';
             }
-
-            btn.onclick = function(e) {
-              e.preventDefault();
-              alert("Registration is currently full.");
-            };
           });
         }
       } catch (err) {
