@@ -1140,11 +1140,11 @@
     restorePendingRegistration();
 
     function handleInitialRoute() {
-  restorePendingRegistration();
   const params = new URLSearchParams(window.location.search);
 
-  // ONLY show Step 3 if there is an active ticket in the URL being processed right now
+  // If there is an active authentication ticket in the URL, go to Step 3
   if (params.has("ticket")) {
+    restorePendingRegistration();
     document.getElementById("viewHome").classList.add("hidden");
     document.getElementById("viewRegister").classList.remove("hidden");
     document.getElementById("step1DetailsSection").classList.add("hidden");
@@ -1156,13 +1156,17 @@
       loadAuthScript();
       authScriptLoaded = true;
     }
-  } else if (window.location.hash === "#register") {
-    switchView("register");
-  } else {
-    switchView("home");
+  } 
+  // Otherwise, clear any old pending session loops and load normally
+  else {
+    clearPendingRegistration();
+    if (window.location.hash === "#register") {
+      switchView("register");
+    } else {
+      switchView("home");
+    }
   }
 }
-
     if (document.readyState === "loading") {
       window.addEventListener("DOMContentLoaded", handleInitialRoute);
     } else {
