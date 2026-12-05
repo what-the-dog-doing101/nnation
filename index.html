@@ -1224,7 +1224,7 @@ onValue(ref(db, 'site_content'), (snapshot) => {
   }
 });
 
-// 3. Check Capacity, Banner Injection & Button Lock
+// 3. Check Capacity, Banner Injection, Info Hiding & Complete Lock
 async function checkCampCapacity() {
   try {
     const [capSnap, regSnap] = await Promise.all([
@@ -1237,24 +1237,37 @@ async function checkCampCapacity() {
     const currentCount = Object.keys(regs).length;
 
     if (currentCount >= maxCapacity) {
-      // Inject top banner notice
+      // A. Inject Detailed Top Banner Notice
       const topBanner = document.createElement('div');
-      topBanner.className = "bg-brand-red text-white text-center py-3 px-4 font-bold text-sm uppercase tracking-wider sticky top-0 z-50 shadow-md";
-      topBanner.textContent = "Registration full. We would love to see you next year!";
+      topBanner.className = "bg-brand-red text-white text-center py-3 px-4 font-bold text-xs sm:text-sm uppercase tracking-wider sticky top-0 z-50 shadow-md";
+      topBanner.textContent = "Registration is currently full as we have reached our maximum camper capacity. Thank you for your support, and we would love to see you next year!";
       document.body.prepend(topBanner);
 
-      // Target and lock all registration buttons
-      const registerButtons = document.querySelectorAll('#heroRegisterBtn, #navRegisterBtn, #bannerRegisterBtn, .register-btn');
-      registerButtons.forEach(btn => {
-        if (btn) {
-          btn.disabled = true;
-          btn.classList.add('opacity-50', 'blur-[0.5px]', 'cursor-not-allowed', 'pointer-events-none', 'bg-slate-400');
-          btn.classList.remove('bg-brand-red', 'hover:bg-brand-redLight', 'bg-brand-navy');
-          btn.textContent = 'Camp Full — Waitlist Only';
-          btn.onclick = function(e) {
+      // B. Hide Information Likely to Change Next Year (Dates, Location, Pricing wrappers)
+      const changingInfoElements = document.querySelectorAll('#campDatesDisplay, #locationTitle, #locationAddress, .camp-details-section');
+      changingInfoElements.forEach(el => {
+        if (el) el.classList.add('hidden');
+      });
+
+      // C. Target ALL Registration Buttons & Bottom Links aggressively
+      const registerElements = document.querySelectorAll(
+        '#heroRegisterBtn, #navRegisterBtn, #bannerRegisterBtn, #bottomRegisterBtn, .register-btn, a[href*="register"], a[href="#register"], button[onclick*="register"]'
+      );
+
+      registerElements.forEach(el => {
+        if (el) {
+          el.removeAttribute('href');
+          el.style.pointerEvents = 'none';
+          el.disabled = true;
+          el.classList.add('opacity-50', 'blur-[0.5px]', 'cursor-not-allowed', 'bg-slate-400');
+          el.classList.remove('bg-brand-red', 'hover:bg-brand-redLight', 'bg-brand-navy', 'text-white');
+          el.textContent = 'Camp Full — Waitlist Only';
+          
+          el.addEventListener('click', function(e) {
             e.preventDefault();
+            e.stopImmediatePropagation();
             alert("We have reached full capacity for Neville Nation Basketball Camp! Registration is closed.");
-          };
+          }, true);
         }
       });
     }
