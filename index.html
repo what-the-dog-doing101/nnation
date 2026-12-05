@@ -1233,10 +1233,25 @@
    restorePendingRegistration();
 
     function handleInitialRoute() {
-      const params = new URLSearchParams(window.location.search);
+      const searchParams = new URLSearchParams(window.location.search);
+      const hash = window.location.hash || "";
+      const hashQuery = hash.includes("?") ? hash.split("?")[1] : "";
+      const hashParams = new URLSearchParams(hashQuery);
 
-      if (params.has("ticket")) {
+      const ticket = searchParams.get("ticket") || hashParams.get("ticket");
+
+      if (ticket) {
         restorePendingRegistration();
+
+        // Move ticket to window.location.search if ossauth2.js reads it from search
+        if (!searchParams.has("ticket")) {
+          const newUrl =
+            window.location.pathname +
+            "?ticket=" +
+            encodeURIComponent(ticket) +
+            "#register";
+          window.history.replaceState({}, document.title, newUrl);
+        }
 
         document.getElementById("viewHome")?.classList.add("hidden");
         document.getElementById("viewRegister")?.classList.remove("hidden");
@@ -1256,7 +1271,6 @@
           authScriptLoaded = true;
         }
 
-        // Fallback: if ossauth2.js finishes verifying before firing AUTH_APPROVED, advance after 2.5s
         setTimeout(() => {
           if (!authFinished) {
             loadPaymentPortal();
@@ -1264,18 +1278,12 @@
         }, 2500);
       } else {
         clearPendingRegistration();
-        if (window.location.hash === "#register") {
+        if (hash.startsWith("#register")) {
           switchView("register");
         } else {
           switchView("home");
         }
       }
-    }
-
-    if (document.readyState === "loading") {
-      window.addEventListener("DOMContentLoaded", handleInitialRoute);
-    } else {
-      handleInitialRoute();
     }
   </script>
 </body>
