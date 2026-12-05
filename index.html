@@ -1192,7 +1192,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
-// 2. Real-time changes under 'site_content'
+// 2. Real-time listener for site content & coaches
 onValue(ref(db, 'site_content'), (snapshot) => {
   const data = snapshot.val();
   if (!data) return;
@@ -1237,11 +1237,13 @@ async function checkCampCapacity() {
     const currentCount = Object.keys(regs).length;
 
     if (currentCount >= maxCapacity) {
+      // Inject top banner notice
       const topBanner = document.createElement('div');
       topBanner.className = "bg-brand-red text-white text-center py-3 px-4 font-bold text-sm uppercase tracking-wider sticky top-0 z-50 shadow-md";
       topBanner.textContent = "Registration full. We would love to see you next year!";
       document.body.prepend(topBanner);
 
+      // Target and lock all registration buttons
       const registerButtons = document.querySelectorAll('#heroRegisterBtn, #navRegisterBtn, #bannerRegisterBtn, .register-btn');
       registerButtons.forEach(btn => {
         if (btn) {
