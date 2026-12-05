@@ -1230,12 +1230,11 @@
       document.head.appendChild(authScript);
     }
 
-    restorePendingRegistration();
+   restorePendingRegistration();
 
     function handleInitialRoute() {
       const params = new URLSearchParams(window.location.search);
 
-      // Returning from OSS Auth verification with a ticket in the URL
       if (params.has("ticket")) {
         restorePendingRegistration();
 
@@ -1252,11 +1251,17 @@
           false
         );
 
-        // Load ossauth2.js so it processes ?ticket= and calls window.AUTH_APPROVED()
         if (!authScriptLoaded) {
           loadAuthScript();
           authScriptLoaded = true;
         }
+
+        // Fallback: if ossauth2.js finishes verifying before firing AUTH_APPROVED, advance after 2.5s
+        setTimeout(() => {
+          if (!authFinished) {
+            loadPaymentPortal();
+          }
+        }, 2500);
       } else {
         clearPendingRegistration();
         if (window.location.hash === "#register") {
