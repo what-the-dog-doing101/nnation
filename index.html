@@ -759,65 +759,76 @@
 
     // STEP 1: Details Submit -> Allow up to 5 different campers per email (block same camper/DOB or >5) -> Step 2 Waiver
     async function handleDetailsSubmit(event) {
-      event.preventDefault();
-      if (window.CAMP_SOLD_OUT) {
-        alert("Camp is currently sold out!");
-        return;
-      }
+  event.preventDefault();
+  if (window.CAMP_SOLD_OUT) {
+    alert("Camp is currently sold out!");
+    return;
+  }
 
-      const enteredEmail = document.getElementById("parentEmailInput").value.trim().toLowerCase();
-      const enteredCamperName = document.getElementById("camperName").value.trim().toLowerCase();
-      const enteredCamperDOB = document.getElementById("camperDOB").value.trim();
+  // Safely grab inputs with null checks to prevent crashes
+  const emailInput = document.getElementById("parentEmailInput");
+  const nameInput = document.getElementById("camperName");
+  const dobInput = document.getElementById("camperDOB");
 
-      const dbHandle = await waitForDB();
-      if (dbHandle) {
-        try {
-          const { db, ref, get } = dbHandle;
-          const regsSnap = await get(ref(db, "registrations"));
-          if (regsSnap.exists()) {
-            const allRegs = Object.values(regsSnap.val());
-            const activeForEmail = allRegs.filter(
-              (r) =>
-                r &&
-                r.status !== "Archived" &&
-                (r.parentEmail || "").trim().toLowerCase() === enteredEmail
-            );
+  if (!emailInput || !nameInput || !dobInput) {
+    console.error("One or more required registration form inputs are missing from the DOM.");
+    alert("An error occurred loading the form fields. Please refresh the page.");
+    return;
+  }
 
-            // 1. Block if the exact same camper (same name + DOB) is already registered under this email
-            const duplicateCamper = activeForEmail.find(
-              (r) =>
-                (r.camperName || "").trim().toLowerCase() === enteredCamperName &&
-                (r.camperDOB || "").trim() === enteredCamperDOB
-            );
+  const enteredEmail = emailInput.value.trim().toLowerCase();
+  const enteredCamperName = nameInput.value.trim().toLowerCase();
+  const enteredCamperDOB = dobInput.value.trim();
 
-            if (duplicateCamper) {
-              alert(
-                "This camper (" +
-                  document.getElementById("camperName").value.trim() +
-                  ") is already registered under " +
-                  enteredEmail +
-                  " (Tracking ID: " +
-                  (duplicateCamper.registrationId || "Pending") +
-                  "). Please contact Coach Neville if you need to make changes."
-              );
-              return;
-            }
+  const dbHandle = await waitForDB();
+  if (dbHandle) {
+    try {
+      const { db, ref, get } = dbHandle;
+      const regsSnap = await get(ref(db, "registrations"));
+      if (regsSnap.exists()) {
+        const allRegs = Object.values(regsSnap.val());
+        const activeForEmail = allRegs.filter(
+          (r) =>
+            r &&
+            r.status !== "Archived" &&
+            (r.parentEmail || "").trim().toLowerCase() === enteredEmail
+        );
 
-            // 2. Block if 5 campers have already been registered under this email
-            if (activeForEmail.length >= 5) {
-              alert(
-                "This email (" +
-                  enteredEmail +
-                  ") has reached the maximum of 5 camper registrations for this year's camp. Please contact Coach Neville if you need to register additional campers."
-              );
-              return;
-            }
-          }
-        } catch (err) {
-          console.error("Registration limit check error:", err);
+        // 1. Block if the exact same camper (same name + DOB) is already registered under this email
+        const duplicateCamper = activeForEmail.find(
+          (r) =>
+            (r.camperName || "").trim().toLowerCase() === enteredCamperName &&
+            (r.camperDOB || "").trim() === enteredCamperDOB
+        );
+
+        if (duplicateCamper) {
+          alert(
+            "This camper (" +
+              nameInput.value.trim() +
+              ") is already registered under " +
+              enteredEmail +
+              " (Tracking ID: " +
+              (duplicateCamper.registrationId || "Pending") +
+              "). Please contact Coach Neville if you need to make changes."
+          );
+          return;
+        }
+
+        // 2. Block if 5 campers have already been registered under this email
+        if (activeForEmail.length >= 5) {
+          alert(
+            "This email (" +
+              enteredEmail +
+              ") has reached the maximum of 5 camper registrations for this year's camp. Please contact Coach Neville if you need to register additional campers."
+          );
+          return;
         }
       }
-
+    } catch (err) {
+      console.error("Registration limit check error:", err);
+    }
+  }
+}
       const selectedPayment = document.querySelector('input[name="paymentMethod"]:checked');
       cachedFormData = {
         camperName: document.getElementById("camperName").value.trim(),
