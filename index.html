@@ -772,90 +772,89 @@ window.toggleCashNote = toggleCashNote;
 
     // STEP 1: Details Submit -> Allow up to 5 different campers per email (block same camper/DOB or >5) -> Step 2 Waiver
     async function handleDetailsSubmit(event) {
-  if (event) event.preventDefault();
-  
-  if (window.CAMP_SOLD_OUT) {
-    alert("Camp is currently sold out!");
-    return;
-  }
+      if (event) event.preventDefault();
 
-  // Safely grab inputs with individual null-checks
-  const emailInput = document.getElementById("parentEmailInput");
-  const nameInput = document.getElementById("camperName");
-  const dobInput = document.getElementById("camperDOB");
+      if (window.CAMP_SOLD_OUT) {
+        alert("Camp is currently sold out!");
+        return;
+      }
 
-  if (!emailInput || !nameInput || !dobInput) {
-    console.error("Missing required registration form inputs in DOM.");
-    alert("Form fields are not fully loaded. Please refresh the page.");
-    return;
-  }
+      // Safely grab inputs with individual null-checks
+      const emailInput = document.getElementById("parentEmailInput");
+      const nameInput = document.getElementById("camperName");
+      const dobInput = document.getElementById("camperDOB");
 
-  const enteredEmail = emailInput.value.trim().toLowerCase();
-  const enteredCamperName = nameInput.value.trim().toLowerCase();
-  const enteredCamperDOB = dobInput.value.trim();
+      if (!emailInput || !nameInput || !dobInput) {
+        console.error("Missing required registration form inputs in DOM.");
+        alert("Form fields are not fully loaded. Please refresh the page.");
+        return;
+      }
 
-  const dbHandle = await waitForDB();
-  if (dbHandle) {
-    try {
-      const { db, ref, get } = dbHandle;
-      const regsSnap = await get(ref(db, "registrations"));
-      if (regsSnap.exists()) {
-        const allRegs = Object.values(regsSnap.val());
-        const activeForEmail = allRegs.filter(
-          (r) =>
-            r &&
-            r.status !== "Archived" &&
-            (r.parentEmail || "").trim().toLowerCase() === enteredEmail
-        );
+      const enteredEmail = emailInput.value.trim().toLowerCase();
+      const enteredCamperName = nameInput.value.trim().toLowerCase();
+      const enteredCamperDOB = dobInput.value.trim();
 
-        // 1. Block if exact same camper is already registered under this email
-        const duplicateCamper = activeForEmail.find(
-          (r) =>
-            (r.camperName || "").trim().toLowerCase() === enteredCamperName &&
-            (r.camperDOB || "").trim() === enteredCamperDOB
-        );
+      const dbHandle = await waitForDB();
+      if (dbHandle) {
+        try {
+          const { db, ref, get } = dbHandle;
+          const regsSnap = await get(ref(db, "registrations"));
+          if (regsSnap.exists()) {
+            const allRegs = Object.values(regsSnap.val());
+            const activeForEmail = allRegs.filter(
+              (r) =>
+                r &&
+                r.status !== "Archived" &&
+                (r.parentEmail || "").trim().toLowerCase() === enteredEmail
+            );
 
-        if (duplicateCamper) {
-          alert(
-            "This camper (" +
-              nameInput.value.trim() +
-              ") is already registered under " +
-              enteredEmail +
-              " (Tracking ID: " +
-              (duplicateCamper.registrationId || "Pending") +
-              "). Please contact Coach Neville if you need to make changes."
-          );
-          return;
-        }
+            // 1. Block if exact same camper is already registered under this email
+            const duplicateCamper = activeForEmail.find(
+              (r) =>
+                (r.camperName || "").trim().toLowerCase() === enteredCamperName &&
+                (r.camperDOB || "").trim() === enteredCamperDOB
+            );
 
-        // 2. Block if 5 campers already registered under this email
-        if (activeForEmail.length >= 5) {
-          alert(
-            "This email (" +
-              enteredEmail +
-              ") has reached the maximum of 5 camper registrations for this year's camp."
-          );
-          return;
+            if (duplicateCamper) {
+              alert(
+                "This camper (" +
+                  nameInput.value.trim() +
+                  ") is already registered under " +
+                  enteredEmail +
+                  " (Tracking ID: " +
+                  (duplicateCamper.registrationId || "Pending") +
+                  "). Please contact Coach Neville if you need to make changes."
+              );
+              return;
+            }
+
+            // 2. Block if 5 campers already registered under this email
+            if (activeForEmail.length >= 5) {
+              alert(
+                "This email (" +
+                  enteredEmail +
+                  ") has reached the maximum of 5 camper registrations for this year's camp."
+              );
+              return;
+            }
+          }
+        } catch (err) {
+          console.error("Registration limit check error:", err);
         }
       }
-    } catch (err) {
-      console.error("Registration limit check error:", err);
-    }
-  }
-}
+
       const selectedPayment = document.querySelector('input[name="paymentMethod"]:checked');
       cachedFormData = {
-        camperName: document.getElementById("camperName").value.trim(),
-        camperDOB: document.getElementById("camperDOB").value,
-        camperGrade: document.getElementById("camperGrade").value,
-        parentName: document.getElementById("parentName").value.trim(),
-        parentAddress: document.getElementById("parentAddress").value.trim(),
-        parentPhone: document.getElementById("parentPhone").value.trim(),
-        parentEmail: document.getElementById("parentEmailInput").value.trim(),
-        shirtSize: document.getElementById("shirtSize").value,
-        medicalNotes: document.getElementById("medicalNotes").value.trim(),
+        camperName: document.getElementById("camperName")?.value.trim() || "",
+        camperDOB: document.getElementById("camperDOB")?.value || "",
+        camperGrade: document.getElementById("camperGrade")?.value || "",
+        parentName: document.getElementById("parentName")?.value.trim() || "",
+        parentAddress: document.getElementById("parentAddress")?.value.trim() || "",
+        parentPhone: document.getElementById("parentPhone")?.value.trim() || "",
+        parentEmail: document.getElementById("parentEmailInput")?.value.trim() || "",
+        shirtSize: document.getElementById("shirtSize")?.value || "",
+        medicalNotes: document.getElementById("medicalNotes")?.value.trim() || "",
         paymentMethod: selectedPayment ? selectedPayment.value : "Venmo",
-      
         waiverAgreed: false,
         status: "Pending Waiver",
         timestamp: Date.now()
@@ -864,9 +863,14 @@ window.toggleCashNote = toggleCashNote;
       detailsSection.classList.add("hidden");
       waiverSection.classList.remove("hidden");
       updateStepTracker(2);
-      document.getElementById("waiverCamperNameDisplay").textContent = cachedFormData.camperName || "Camper";
+      
+      const waiverNameDisplay = document.getElementById("waiverCamperNameDisplay");
+      if (waiverNameDisplay) {
+        waiverNameDisplay.textContent = cachedFormData.camperName || "Camper";
+      }
+      
       waiverSection.scrollIntoView({ behavior: "smooth" });
-    
+    } // <--- Closing brace belongs down here!
 
     // STEP 2: Waiver Submit -> Save to Firebase & Storage -> Move to Step 3 Auth Gate
     async function handleWaiverSubmit(event) {
