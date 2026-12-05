@@ -1231,45 +1231,39 @@
   restorePendingRegistration();
 
   function handleInitialRoute() {
-    const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(window.location.search);
 
-    if (params.has("ticket")) {
-      restorePendingRegistration();
+  // Returning from OSS Auth verification with a ticket in the URL
+  if (params.has("ticket")) {
+    restorePendingRegistration();
 
-      document.getElementById("viewHome")?.classList.add("hidden");
-      document.getElementById("viewRegister")?.classList.remove("hidden");
-      document.getElementById("step1DetailsSection")?.classList.add("hidden");
-      document.getElementById("step2WaiverSection")?.classList.add("hidden");
-      document.getElementById("step3AuthGate")?.classList.add("hidden");
+    document.getElementById("viewHome")?.classList.add("hidden");
+    document.getElementById("viewRegister")?.classList.remove("hidden");
+    document.getElementById("step1DetailsSection")?.classList.add("hidden");
+    document.getElementById("step2WaiverSection")?.classList.add("hidden");
+    document.getElementById("step3AuthGate")?.classList.remove("hidden");
 
-      const paymentSection =
-        document.getElementById("step4PaymentSection") ||
-        document.getElementById("paymentView");
-      if (paymentSection) {
-        paymentSection.classList.remove("hidden");
-        updateStepTracker(4);
-      }
+    setAuthState(
+      "Completing verification...",
+      "Please wait a moment while we confirm your verification ticket.",
+      "Verifying ticket...",
+      false
+    );
 
-      window.history.replaceState(
-        {},
-        document.title,
-        window.location.pathname + window.location.hash
-      );
+    // Load ossauth2.js so it processes ?ticket= and calls window.AUTH_APPROVED()
+    if (!authScriptLoaded) {
+      loadAuthScript();
+      authScriptLoaded = true;
+    }
+  } else {
+    clearPendingRegistration();
+    if (window.location.hash === "#register") {
+      switchView("register");
     } else {
-      clearPendingRegistration();
-      if (window.location.hash === "#register") {
-        switchView("register");
-      } else {
-        switchView("home");
-      }
+      switchView("home");
     }
   }
-
-  if (document.readyState === "loading") {
-    window.addEventListener("DOMContentLoaded", handleInitialRoute);
-  } else {
-    handleInitialRoute();
-  }
+}
 </script>
 
 <script type="module">
