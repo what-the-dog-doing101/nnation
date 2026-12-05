@@ -1264,7 +1264,11 @@
     }
   }
 }
-   handleInitialRoute()
+   if (document.readyState === "loading") {
+    window.addEventListener("DOMContentLoaded", handleInitialRoute);
+  } else {
+    handleInitialRoute();
+  }
 </script>
 
 <script type="module">
