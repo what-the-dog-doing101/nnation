@@ -1210,6 +1210,60 @@ onValue(ref(db, 'site_content'), (snapshot) => {
     });
   }
 });
+
+  // Check total signups against capacity and lock/unlock registration buttons
+async function checkCampCapacity() {
+  const dbHandle = await waitForDB();
+  if (!dbHandle) return;
+
+  const { db, ref, get } = dbHandle;
+
+  // 1. Get max capacity setting (default to 50 if not set)
+  const settingsSnap = await get(ref(db, "settings/maxCapacity"));
+  const maxCapacity = settingsSnap.exists() ? parseInt(settingsSnap.val(), 10) : 50;
+
+  // 2. Get current registrations count
+  const regsSnap = await get(ref(db, "registrations"));
+  const regs = regsSnap.exists() ? regsSnap.val() : {};
+  const currentCount = Object.keys(regs).length;
+
+  // 3. Check if capacity is reached or exceeded
+  if (currentCount >= maxCapacity) {
+    lockRegistrationSystem();
+  }
+}
+
+// Function to disable all register buttons and show the "Camp Full" banner
+function lockRegistrationSystem() {
+  // Find all register buttons on the page (by ID or selector)
+  const registerButtons = [
+    document.getElementById("navRegisterBtn"),
+    document.getElementById("heroRegisterBtn"),
+    document.getElementById("bannerRegisterBtn"),
+    document.getElementById("bottomRegisterBtn")
+  ];
+
+  registerButtons.forEach(btn => {
+    if (btn) {
+      btn.disabled = true;
+      btn.classList.add("opacity-50", "cursor-not-allowed");
+      btn.classList.remove("hover:bg-brand-redLight", "hover:bg-slate-100");
+      btn.innerText = "Camp Full — Waitlist Only";
+      // Prevent the switchView("register") click event
+      btn.onclick = function(e) {
+        e.preventDefault();
+        alert("We have reached full capacity for Neville Nation Basketball Camp! Please check back next year or contact us to join the waitlist.");
+      };
+    }
+  });
+
+  // If someone tries to manually navigate to the register view, redirect them back home with a notice
+  const registerView = document.getElementById("viewRegister");
+  if (registerView && !registerView.classList.contains("hidden")) {
+    // If they are already looking at registration, force them back or show a full banner
+    switchView("home");
+  }
+}
 </script>
 </body>
 </html>
