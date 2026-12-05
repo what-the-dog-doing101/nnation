@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Neville Nation | Official Website</title>
+  <title>Neville Nation Basketball Camp</title>
   <!-- Favicon from your GitHub repository -->
   <link rel="icon" type="image/jpeg" href="image_9845ca66.jpg">
   <!-- Load Tailwind CSS -->
@@ -35,19 +35,19 @@
     }
   </script>
 </head>
-<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-brand-red selection:text-white min-h-screen flex flex-col justify-between">
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-brand-red selection:text-white min-h-screen flex flex-col justify-between overflow-x-hidden">
 
   <!-- Header / Navigation -->
   <header class="sticky top-0 z-40 bg-brand-navy/95 backdrop-blur-md border-b border-brand-navyBorder text-white">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
-      <a href="#" onclick="switchView('home'); return false;" class="flex items-center gap-3 group cursor-pointer">
+      <a href="#" onclick="switchView('home'); return false;" class="flex items-center gap-2 sm:gap-3 group cursor-pointer">
         <!-- Logo matching GitHub uppercase .PNG extension -->
-        <img src="IMG_2677.PNG" alt="Neville Nation Logo" class="w-12 h-12 rounded-xl object-cover shadow-sm bg-brand-red/20 p-1">
+        <img src="IMG_2677.PNG" alt="Neville Nation Logo" class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl object-contain bg-brand-red/20 p-1 shrink-0">
         <div>
-          <div class="font-display text-xl sm:text-2xl tracking-wide uppercase leading-none text-white">
+          <div class="font-display text-lg sm:text-2xl tracking-wide uppercase leading-none text-white">
             Neville Nation
           </div>
-          <div class="text-[11px] uppercase tracking-widest text-slate-400 font-semibold mt-0.5">
+          <div class="text-[10px] sm:text-[11px] uppercase tracking-widest text-slate-400 font-semibold mt-0.5">
             Youth Basketball Camp
           </div>
         </div>
@@ -55,12 +55,13 @@
 
       <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-300">
         <a href="#details" onclick="switchView('home')" class="hover:text-white transition">Camp Details</a>
+        <a href="#schedule" onclick="switchView('home')" class="hover:text-white transition">Schedule</a>
         <a href="#about" onclick="switchView('home')" class="hover:text-white transition">About</a>
-        <a href="#team" onclick="switchView('home')" class="hover:text-white transition">Meet Coach Noah</a>
+        <a href="#team" onclick="switchView('home')" class="hover:text-white transition">Coaches</a>
       </nav>
 
       <div class="flex items-center gap-2">
-        <button onclick="switchView('register')" class="bg-brand-red hover:bg-brand-redLight active:scale-[0.99] text-white font-bold text-sm px-4 sm:px-5 py-2.5 rounded-xl shadow-lg shadow-brand-redDark/40 transition flex items-center gap-2">
+        <button onclick="switchView('register')" class="bg-brand-red hover:bg-brand-redLight active:scale-[0.99] text-white font-bold text-xs sm:text-sm px-3.5 sm:px-5 py-2.5 rounded-xl shadow-lg shadow-brand-redDark/40 transition flex items-center gap-1.5 sm:gap-2 shrink-0">
           <span>Register Now</span>
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path>
@@ -82,135 +83,197 @@
           <rect x="230" y="110" width="170" height="180" stroke="white" stroke-width="4"></rect>
         </svg>
 
-        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-24">
+        <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-24">
           <div class="max-w-3xl">
-            <div class="flex flex-wrap items-center gap-2.5 mb-6">
-              <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 backdrop-blur-sm text-red-200 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full">
-                Summer Session
+            <div class="flex flex-wrap items-center gap-2 mb-6">
+              <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 backdrop-blur-sm text-red-200 text-xs font-semibold px-3 py-1.5 rounded-full">
+                Summer Session · July 18 Deadline
               </span>
-              <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 backdrop-blur-sm text-slate-200 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full">
-                Ages 8–14 · All Skill Levels
-              </span>
-              <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 backdrop-blur-sm text-slate-200 text-xs sm:text-sm font-semibold px-3.5 py-1.5 rounded-full">
-                Indoor Air-Conditioned Court
+              <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 backdrop-blur-sm text-slate-200 text-xs font-semibold px-3 py-1.5 rounded-full">
+                Incoming 3rd – 9th Grade
               </span>
             </div>
 
-            <h1 class="font-display text-4xl sm:text-6xl font-bold uppercase tracking-tight leading-[1.08] mb-5">
+            <h1 class="font-display text-4xl sm:text-6xl font-bold uppercase tracking-tight leading-[1.08] mb-4 sm:mb-5">
               Neville Nation <span class="text-red-400">Basketball Camp</span>
             </h1>
 
-            <p class="text-lg sm:text-xl text-slate-200 leading-relaxed mb-8 max-w-2xl">
-              Elite training, skill development, and competitive gameplay led by Coach Noah. Take your game to the next level this season.
+            <p class="text-base sm:text-xl text-slate-200 leading-relaxed mb-8 max-w-2xl">
+              Elite training, skill development, and competitive gameplay led by Coach Noah Neville and expert coaching staff. Take your game to the next level this season.
             </p>
 
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 sm:gap-4">
               <button onclick="switchView('register')" class="bg-brand-red hover:bg-brand-redLight text-white font-bold text-base px-7 py-4 rounded-xl shadow-xl shadow-black/30 transition flex items-center justify-center gap-2.5">
                 <span>Register Camper</span>
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"></path></svg>
               </button>
-              <a href="#details" class="bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-base px-6 py-4 rounded-xl transition text-center">
-                View Schedule &amp; Details
+              <a href="#schedule" class="bg-white/10 hover:bg-white/15 border border-white/20 text-white font-semibold text-base px-6 py-4 rounded-xl transition text-center">
+                View Daily Schedule
               </a>
             </div>
 
-            <div class="mt-5 flex items-center gap-2 text-xs text-slate-300">
-              <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"></path></svg>
-              <span>Protected Sign-Up: Parent email verification unlocks registration, database-synced Venmo payment, and direct coach info.</span>
+            <div class="mt-6 flex items-start sm:items-center gap-2 text-xs text-slate-300">
+              <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5 sm:mt-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"></path></svg>
+              <span>Protected Sign-Up: Parent email verification unlocks secure registration and database-synced Venmo payment.</span>
             </div>
           </div>
         </div>
       </section>
 
       <!-- Camp Details & Logistics Grid -->
-      <section id="details" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <section id="details" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8 sm:mb-10">
           <div>
-            <span class="text-xs font-bold uppercase tracking-widest text-brand-red">Everything You Need to Know</span>
-            <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase text-brand-navy mt-1">Camp Details &amp; Schedule</h2>
+            <span class="text-xs font-bold uppercase tracking-widest text-brand-red">Quick Overview</span>
+            <h2 class="font-display text-2.5xl sm:text-4xl font-bold uppercase text-brand-navy mt-1">Camp Logistics</h2>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-            <h3 class="font-bold text-lg text-brand-navy mb-2">Dates &amp; Times</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-lg text-brand-navy mb-2">Grade Levels</h3>
             <p class="text-sm text-slate-600 leading-relaxed">
-              <strong class="text-slate-900 block mb-1">Monday – Friday</strong>
-              9:00 AM – 1:00 PM Daily Sessions
+              <strong class="text-slate-900 block mb-1">Incoming 3rd – 9th Grade</strong>
+              Tailored groupings for fundamental growth and competition.
             </p>
           </div>
 
-          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-            <h3 class="font-bold text-lg text-brand-navy mb-2">Gym Location</h3>
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-lg text-brand-navy mb-2">Location</h3>
             <p class="text-sm text-slate-600 leading-relaxed">
-              <strong class="text-slate-900 block mb-1">Indoor Court</strong>
-              Full gym facility equipped with premium hoops.
+              <strong class="text-slate-900 block mb-1">Indoor Facility</strong>
+              Fully equipped indoor basketball court.
             </p>
           </div>
 
-          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-            <h3 class="font-bold text-lg text-brand-navy mb-2">Who Can Join</h3>
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-lg text-brand-navy mb-2">Tuition</h3>
             <p class="text-sm text-slate-600 leading-relaxed">
-              <strong class="text-slate-900 block mb-1">Ages 8–14</strong>
-              All skill levels welcome; grouped by age &amp; experience.
+              <strong class="text-slate-900 block mb-1">$315 per camper</strong>
+              Paid online via secure database Venmo or check.
             </p>
           </div>
 
-          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
-            <h3 class="font-bold text-lg text-brand-navy mb-2">Registration Cost</h3>
+          <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+            <h3 class="font-bold text-lg text-brand-navy mb-2">Deadline</h3>
             <p class="text-sm text-slate-600 leading-relaxed">
-              <strong class="text-slate-900 block mb-1">$150 per camper</strong>
-              Paid securely via dynamic database Venmo link.
+              <strong class="text-slate-900 block mb-1">July 18, 2026</strong>
+              Register online or mail by deadline to secure a spot.
             </p>
           </div>
         </div>
       </section>
 
+      <!-- Daily Schedule Section -->
+      <section id="schedule" class="bg-slate-100 border-y border-slate-200 py-12 sm:py-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+          <div class="text-center max-w-2xl mx-auto mb-12">
+            <span class="text-xs font-bold uppercase tracking-widest text-brand-red">Structured Development</span>
+            <h2 class="font-display text-2.5xl sm:text-4xl font-bold uppercase text-brand-navy mt-1">Daily Schedule</h2>
+            <p class="text-slate-600 text-sm sm:text-base mt-2">
+              A balanced daily routine focusing on ball handling, shooting mechanics, teamwork, and high-energy competitions.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex gap-4">
+              <div class="w-14 h-14 rounded-xl bg-brand-red/10 text-brand-red font-bold flex items-center justify-center shrink-0 text-sm">
+                08:45
+              </div>
+              <div>
+                <h4 class="font-bold text-brand-navy text-base">Player Drop-Off</h4>
+                <p class="text-sm text-slate-600 mt-1">Check-in and morning gym entry.</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex gap-4">
+              <div class="w-14 h-14 rounded-xl bg-brand-navy/10 text-brand-navy font-bold flex items-center justify-center shrink-0 text-xs text-center leading-tight">
+                09:00<br>12:00
+              </div>
+              <div>
+                <h4 class="font-bold text-brand-navy text-base">Morning Session</h4>
+                <p class="text-sm text-slate-600 mt-1">Attendance & stretching, ball handling drills, shooting drills, defensive drills, and daily games.</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex gap-4">
+              <div class="w-14 h-14 rounded-xl bg-amber-500/10 text-amber-600 font-bold flex items-center justify-center shrink-0 text-sm">
+                12:00
+              </div>
+              <div>
+                <h4 class="font-bold text-brand-navy text-base">Lunch Break</h4>
+                <p class="text-sm text-slate-600 mt-1">Campers bring their own packed lunch.</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex gap-4">
+              <div class="w-14 h-14 rounded-xl bg-brand-navy/10 text-brand-navy font-bold flex items-center justify-center shrink-0 text-xs text-center leading-tight">
+                01:00<br>02:00
+              </div>
+              <div>
+                <h4 class="font-bold text-brand-navy text-base">Afternoon Drills</h4>
+                <p class="text-sm text-slate-600 mt-1">Shooting drills, offensive drills, defensive drills, team play drills, and daily games.</p>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex gap-4 md:col-span-2">
+              <div class="w-14 h-14 rounded-xl bg-brand-red/10 text-brand-red font-bold flex items-center justify-center shrink-0 text-xs text-center leading-tight">
+                02:00<br>03:00
+              </div>
+              <div class="flex-grow">
+                <h4 class="font-bold text-brand-navy text-base">Competition Hour &amp; Pick-Up</h4>
+                <p class="text-sm text-slate-600 mt-1">High-energy contests and tournament play, concluding with parent pick-up at 3:00 PM (flyers note 3:30 PM optional extension).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- About the Camp Section -->
-      <section id="about" class="bg-white border-y border-slate-200 py-16 sm:py-20">
+      <section id="about" class="bg-white border-y border-slate-200 py-12 sm:py-20">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
           <div class="lg:col-span-7">
             <span class="text-xs font-bold uppercase tracking-widest text-brand-red">Camp Overview</span>
-            <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase text-brand-navy mt-1 mb-5">
+            <h2 class="font-display text-2.5xl sm:text-4xl font-bold uppercase text-brand-navy mt-1 mb-5">
               About Neville Nation Basketball
             </h2>
-            <div class="space-y-4 text-slate-600 leading-relaxed">
+            <div class="space-y-4 text-slate-600 leading-relaxed text-sm sm:text-base">
               <p>
-                Neville Nation Basketball Camp is dedicated to helping young athletes elevate their game through high-rep skill stations, shooting mechanics, defensive footwork, and competitive game IQ building.
+                Neville Nation Basketball Camp is dedicated to helping young athletes from incoming 3rd to 9th grade elevate their game through high-rep skill stations, shooting mechanics, defensive footwork, and competitive game IQ building.
               </p>
               <p>
-                Campers will experience daily competitions, 3-on-3 and 5-on-5 scrimmages, camp T-shirts, awards, and a high-energy environment designed to build confidence both on and off the court.
+                Campers experience daily competitions, 3-on-3 and 5-on-5 scrimmages, camp T-shirts, awards, and a positive environment focused on building confidence both on and off the court.
               </p>
             </div>
 
-            <div class="mt-7 bg-slate-50 border border-slate-200 rounded-2xl p-5">
-              <h4 class="font-bold text-sm uppercase tracking-wider text-brand-navy mb-2">What Campers Should Bring:</h4>
+            <div class="mt-6 sm:mt-7 bg-slate-50 border border-slate-200 rounded-2xl p-5">
+              <h4 class="font-bold text-xs sm:text-sm uppercase tracking-wider text-brand-navy mb-2">What Campers Should Bring:</h4>
               <p class="text-sm text-slate-600">
-                Basketball shoes, athletic gear, a labeled water bottle, snack or lunch, and a positive competitive attitude.
+                Basketball shoes, athletic gear, a labeled water bottle, packed lunch, and a positive competitive attitude.
               </p>
             </div>
           </div>
 
+          <!-- Vertical Flyer Image Container -->
           <div class="lg:col-span-5">
-            <div class="bg-gradient-to-br from-brand-navy to-brand-navyCard text-white rounded-3xl p-8 border border-brand-navyBorder shadow-xl text-center">
-              <div class="w-32 h-32 mx-auto rounded-2xl bg-white/5 border-2 border-dashed border-brand-redLight flex items-center justify-center p-2 mb-6">
-                <!-- Logo matching GitHub uppercase .PNG extension -->
-                <img src="IMG_2677.PNG" alt="Neville Nation Logo" class="max-h-full max-w-full object-contain">
+            <div class="bg-gradient-to-br from-brand-navy to-brand-navyCard text-white rounded-3xl p-6 sm:p-8 border border-brand-navyBorder shadow-xl text-center">
+              <div class="w-full mx-auto rounded-2xl bg-white/5 border-2 border-dashed border-brand-redLight flex items-center justify-center p-3 mb-6 overflow-hidden">
+                <img src="IMG_2677.PNG" alt="Neville Nation Flyer" class="w-full h-auto max-h-[340px] object-contain rounded-xl">
               </div>
-              <h3 class="font-display text-2xl uppercase tracking-wide mb-3">
+              <h3 class="font-display text-xl sm:text-2xl uppercase tracking-wide mb-3">
                 Hard Work &amp; Discipline
               </h3>
               <ul class="space-y-3 text-sm text-slate-300 mt-6 border-t border-white/10 pt-6 text-left">
                 <li class="flex items-center gap-3">
-                  <span class="w-2 h-2 rounded-full bg-brand-redLight"></span>
-                  <span>High-rep skill stations &amp; drills</span>
+                  <span class="w-2 h-2 rounded-full bg-brand-redLight shrink-0"></span>
+                  <span>Incoming 3rd – 9th grade divisions</span>
                 </li>
                 <li class="flex items-center gap-3">
-                  <span class="w-2 h-2 rounded-full bg-brand-redLight"></span>
-                  <span>Live daily scrimmages &amp; contests</span>
+                  <span class="w-2 h-2 rounded-full bg-brand-redLight shrink-0"></span>
+                  <span>Daily contests & tournament play</span>
                 </li>
                 <li class="flex items-center gap-3">
-                  <span class="w-2 h-2 rounded-full bg-brand-redLight"></span>
+                  <span class="w-2 h-2 rounded-full bg-brand-redLight shrink-0"></span>
                   <span>Official camp T-shirt included</span>
                 </li>
               </ul>
@@ -219,54 +282,89 @@
         </div>
       </section>
 
-      <!-- Meet the Team Section -->
-      <section id="team" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
-        <div class="text-center max-w-2xl mx-auto mb-12">
+      <!-- Meet the Team Section (Coaching Staff Bios) -->
+      <section id="team" class="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-20">
+        <div class="text-center max-w-2xl mx-auto mb-10 sm:mb-12">
           <span class="text-xs font-bold uppercase tracking-widest text-brand-red">Leadership &amp; Coaching</span>
-          <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase text-brand-navy mt-1">Meet Coach Noah</h2>
+          <h2 class="font-display text-2.5xl sm:text-4xl font-bold uppercase text-brand-navy mt-1">Meet the Coaching Staff</h2>
           <p class="text-slate-600 text-sm sm:text-base mt-2">
-            Led by experienced coaching dedicated to helping young athletes grow on and off the court.
+            Led by experienced educators and accomplished former collegiate and high school standouts.
           </p>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-1 gap-8 max-w-xl mx-auto">
-          <div class="bg-white rounded-3xl p-7 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center sm:items-start gap-6">
-            <div class="w-28 h-28 rounded-2xl bg-slate-100 border-2 border-dashed border-slate-300 shrink-0 flex flex-col items-center justify-center text-center p-2">
-              <svg class="w-8 h-8 text-slate-400 mb-1" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"></path></svg>
-              <span class="text-[10px] font-bold uppercase text-slate-500">Coach Noah</span>
-            </div>
-            <div class="text-center sm:text-left">
-              <span class="inline-block bg-brand-red/10 text-brand-red text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md mb-2">
-                Camp Director &amp; Head Coach
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- Coach Noah -->
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <span class="inline-block bg-brand-red/10 text-brand-red text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md mb-3">
+                Camp Director &amp; Lead
               </span>
               <h3 class="text-xl font-bold text-brand-navy">Noah Neville</h3>
-              <p class="text-sm text-slate-600 leading-relaxed mt-2">
-                Dedicated to building fundamental skills, strong basketball IQ, teamwork, and confidence for every camper that steps on the court.
+              <p class="text-xs text-slate-500 font-semibold mt-1">Mount Airy Elementary · Westminster HS Coach</p>
+              <p class="text-sm text-slate-600 leading-relaxed mt-3">
+                5th-grade teacher at Mount Airy Elementary School. JV basketball coach at Westminster High School for 6 years, former varsity assistant at Littlestown HS, former college player at Juniata College, and former All-County player at North Carroll HS.
               </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-400 font-medium">
+              Head Instructor
+            </div>
+          </div>
+
+          <!-- Coach Michael -->
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <span class="inline-block bg-brand-navy/10 text-brand-navy text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md mb-3">
+                Assistant Instructor
+              </span>
+              <h3 class="text-xl font-bold text-brand-navy">Michael Tomhs</h3>
+              <p class="text-xs text-slate-500 font-semibold mt-1">Liberty High School Alum</p>
+              <p class="text-sm text-slate-600 leading-relaxed mt-3">
+                Former standout All-County basketball player for Liberty High School, bringing elite playing experience and skill-building expertise to campers.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-400 font-medium">
+              Assistant Coach
+            </div>
+          </div>
+
+          <!-- Coach Derek -->
+          <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+            <div>
+              <span class="inline-block bg-brand-navy/10 text-brand-navy text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md mb-3">
+                Assistant Instructor
+              </span>
+              <h3 class="text-xl font-bold text-brand-navy">Derek Goff</h3>
+              <p class="text-xs text-slate-500 font-semibold mt-1">Liberty High School Alum</p>
+              <p class="text-sm text-slate-600 leading-relaxed mt-3">
+                Helped lead Liberty High School to a County Championship and Regional Final appearance, specializing in team play and competitive strategy.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-400 font-medium">
+              Assistant Coach
             </div>
           </div>
         </div>
       </section>
 
       <!-- Protected Registration Callout Banner -->
-      <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-20">
-        <div class="bg-brand-navy rounded-3xl p-8 sm:p-12 text-white border border-brand-navyBorder shadow-2xl relative overflow-hidden">
+      <section class="max-w-6xl mx-auto px-4 sm:px-6 pb-16 sm:pb-20">
+        <div class="bg-brand-navy rounded-3xl p-6 sm:p-12 text-white border border-brand-navyBorder shadow-2xl relative overflow-hidden">
           <div class="max-w-3xl relative z-10">
             <div class="inline-flex items-center gap-2 bg-brand-red/30 border border-brand-redLight/40 text-red-200 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full mb-4">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"></path></svg>
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"></path></svg>
               Secure Sign-Up Protected
             </div>
-            <h2 class="font-display text-3xl sm:text-4xl font-bold uppercase mb-3">
+            <h2 class="font-display text-2.5xl sm:text-4xl font-bold uppercase mb-3">
               Ready to Lock In Your Spot?
             </h2>
-            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-7">
-              Our registration form, direct coach contact info, and database-synced Venmo payment link are unlocked immediately after a quick parent email verification check.
+            <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6 sm:mb-7">
+              Our registration form, liability waiver, direct coach contact info, and database-synced Venmo payment link are unlocked immediately after a quick parent email verification check.
             </p>
-            <div class="flex flex-wrap items-center gap-4">
-              <button onclick="switchView('register')" class="bg-brand-red hover:bg-brand-redLight text-white font-bold px-6 py-3.5 rounded-xl transition shadow-lg">
+            <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
+              <button onclick="switchView('register')" class="bg-brand-red hover:bg-brand-redLight text-white font-bold px-6 py-3.5 rounded-xl transition shadow-lg text-center">
                 Start Registration &amp; Verification →
               </button>
-              <span class="text-xs text-slate-400">Takes ~20 seconds via email code</span>
+              <span class="text-xs text-slate-400 text-center sm:text-left">Deadline: July 18, 2026</span>
             </div>
           </div>
         </div>
@@ -274,12 +372,12 @@
     </div>
 
     <!-- ================= VIEW 2: REGISTER & OSS AUTH GATE ================= -->
-    <div id="viewRegister" class="hidden py-12 px-4 max-w-xl mx-auto">
+    <div id="viewRegister" class="hidden py-8 sm:py-12 px-4 max-w-xl mx-auto">
       <div style="background: #eff6ff; color: #183153; padding: 25px; border-radius: 16px; border: 1px solid #dce7f5; margin-bottom: 20px;" id="authGate">
         <div class="inline-block bg-[#e5efff] text-[#2563eb] rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider mb-3">Secure Verification</div>
         <h2 id="authTitle" style="color: #183153; font-size: 22px; font-weight: bold; margin-bottom: 8px;">Verify you're human to register</h2>
         <p id="authDesc" style="color: #62748a; font-size: 14px; line-height: 1.5; margin-bottom: 15px;">Complete the security check and email verification below to unlock the secure camp registration form and payment portal.</p>
-        <div id="authStatus" style="padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; color: #334155;">Initializing verification...</div>
+        <div id="authStatus" style="padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; color: #334155; word-break: break-word;">Initializing verification...</div>
         <button id="retryBtn" class="hidden bg-[#2563eb] text-white font-bold py-2.5 px-4 rounded-lg w-full mt-4 cursor-pointer">Try Again</button>
         <button id="devSimulateBtn" class="bg-[#475569] text-white font-bold py-2 px-4 rounded-lg w-full mt-3 text-xs cursor-pointer">[Dev] Simulate Approved Ticket</button>
       </div>
@@ -287,47 +385,85 @@
       <!-- Protected Registration Form -->
       <div id="protectedCampForm" class="hidden bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-lg">
         <div class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold uppercase px-3 py-1 rounded-full mb-4">Verified &amp; Secure</div>
-        <h2 class="text-2xl font-bold text-slate-900 mb-2">Camper Registration Form</h2>
-        <p class="text-sm text-slate-600 mb-6">Security verification passed! Fill out the details below to complete your registration for Neville Nation Basketball.</p>
+        <h2 class="text-2xl font-bold text-slate-900 mb-2">Camper Registration &amp; Waiver</h2>
+        <p class="text-sm text-slate-600 mb-6">Security verification passed! Fill out the camper details and liability release below for Neville Nation Basketball.</p>
 
         <form id="registrationForm" onsubmit="handleRegistrationSubmit(event)" class="space-y-4">
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1">Camper Full Name</label>
             <input type="text" id="camperName" required class="w-full p-3 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600" placeholder="e.g., Jordan Neville">
           </div>
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">Age / Grade</label>
-            <input type="text" id="camperAge" required class="w-full p-3 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600" placeholder="e.g., Age 12 / 7th Grade">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">Date of Birth</label>
+              <input type="date" id="camperDOB" required class="w-full p-3 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600">
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">Grade Going Into (Fall 2026)</label>
+              <select id="camperGrade" required class="w-full p-3 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600">
+                <option value="">Select Grade...</option>
+                <option value="3rd Grade">3rd Grade</option>
+                <option value="4th Grade">4th Grade</option>
+                <option value="5th Grade">5th Grade</option>
+                <option value="6th Grade">6th Grade</option>
+                <option value="7th Grade">7th Grade</option>
+                <option value="8th Grade">8th Grade</option>
+                <option value="9th Grade">9th Grade</option>
+              </select>
+            </div>
           </div>
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1">Parent / Guardian Name</label>
             <input type="text" id="parentName" required class="w-full p-3 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600" placeholder="Your full name">
           </div>
           <div>
+            <label class="block text-sm font-bold text-slate-700 mb-1">Street Address, City, State, Zip</label>
+            <input type="text" id="parentAddress" required class="w-full p-3 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600" placeholder="e.g., 405 N Main Street, Mount Airy, MD 21771">
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">Cell Phone</label>
+              <input type="tel" id="parentPhone" required class="w-full p-3 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600" placeholder="(555) 000-0000">
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">Home Phone</label>
+              <input type="tel" id="homePhone" class="w-full p-3 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600" placeholder="(555) 000-0000 (Optional)">
+            </div>
+          </div>
+          <div>
             <label class="block text-sm font-bold text-slate-700 mb-1">Verified Email</label>
             <input type="email" id="parentEmail" required readonly class="w-full p-3 border border-slate-200 rounded-lg text-sm bg-slate-100 text-slate-500">
             <small class="text-slate-400 text-xs mt-1 block">Locked to your verified session email.</small>
           </div>
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">Phone Number</label>
-            <input type="tel" id="parentPhone" required class="w-full p-3 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600" placeholder="(555) 000-0000">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-1">T-Shirt Size</label>
+              <select id="shirtSize" required class="w-full p-3 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600">
+                <option value="">Select a size...</option>
+                <option value="YS">Youth Small</option>
+                <option value="YM">Youth Medium</option>
+                <option value="YL">Youth Large</option>
+                <option value="AS">Adult Small</option>
+                <option value="AM">Adult Medium</option>
+                <option value="AL">Adult Large</option>
+              </select>
+            </div>
           </div>
           <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">T-Shirt Size</label>
-            <select id="shirtSize" required class="w-full p-3 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600">
-              <option value="">Select a size...</option>
-              <option value="YS">Youth Small</option>
-              <option value="YM">Youth Medium</option>
-              <option value="YL">Youth Large</option>
-              <option value="AS">Adult Small</option>
-              <option value="AM">Adult Medium</option>
-              <option value="AL">Adult Large</option>
-            </select>
+            <label class="block text-sm font-bold text-slate-700 mb-1">Medical Notes or Allergies (Optional)</label>
+            <textarea id="medicalNotes" rows="2" class="w-full p-3 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600" placeholder="Let us know if there's anything important..."></textarea>
           </div>
-          <div>
-            <label class="block text-sm font-bold text-slate-700 mb-1">Allergies or Medical Notes (Optional)</label>
-            <textarea id="medicalNotes" rows="3" class="w-full p-3 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600" placeholder="Let us know if there's anything important..."></textarea>
+
+          <!-- Liability Release Waiver Box -->
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-600 space-y-2">
+            <strong class="text-slate-900 block font-bold">Permission &amp; Liability Release:</strong>
+            <p>I certify that my child is physically able to participate in Neville Nation Basketball Camp. I acknowledge the risk of physical injury and release Noah Neville, Carroll County Public Schools, its employees, and volunteers from any liability, claims, or expenses arising from camp participation.</p>
+            <label class="flex items-center gap-2 pt-2 cursor-pointer font-semibold text-slate-800">
+              <input type="checkbox" id="waiverAgree" required class="w-4 h-4 text-blue-600 rounded">
+              <span>I agree to the Permission &amp; Liability Release terms</span>
+            </label>
           </div>
+
           <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition cursor-pointer">Submit Registration &amp; View Payment</button>
         </form>
       </div>
@@ -337,9 +473,9 @@
         <div class="inline-block bg-sky-100 text-sky-800 text-xs font-bold uppercase px-3 py-1 rounded-full mb-4">Secure Payment Portal</div>
         <h2 class="text-2xl font-bold text-slate-900 mb-2">Registration Received!</h2>
         <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-emerald-800 text-sm mb-4">
-          <strong>Next Step:</strong> Complete your camp tuition securely via Venmo below. Coach Noah's contact info is unlocked.
+          <strong>Next Step:</strong> Complete your camp tuition securely via Venmo below, or mail a $315 check payable to Noah Neville to 405 N Main Street, Mount Airy, MD 21771.
         </div>
-        <p class="text-sm text-slate-600 mb-2"><strong>Camp Tuition:</strong> $<span id="displayTuition">150.00</span></p>
+        <p class="text-sm text-slate-600 mb-2"><strong>Camp Tuition:</strong> $<span id="displayTuition">315.00</span></p>
         <p class="text-sm text-slate-600 mb-6"><strong>Coach Contact:</strong> <span id="displayCoachContact">noah@nevillenation.com · (555) 123-4567</span></p>
         <a id="venmoPayButton" href="#" target="_blank" class="block w-full bg-[#008cff] hover:bg-[#0070cc] text-white font-bold py-3.5 px-4 rounded-xl text-center transition text-decoration-none">
           Pay via Venmo
@@ -385,7 +521,6 @@
         document.getElementById("viewHome").classList.remove("hidden");
       } else if (viewName === 'register') {
         document.getElementById("viewRegister").classList.remove("hidden");
-        // ONLY load and trigger OSS Auth when user navigates to the Register view
         if (!authScriptLoaded) {
           loadAuthScript();
           authScriptLoaded = true;
@@ -394,12 +529,10 @@
       window.scrollTo(0, 0);
     }
 
-    // Check on load if returning from email verification ticket or hash
     window.addEventListener("DOMContentLoaded", function() {
       const params = new URLSearchParams(window.location.search);
       if (params.has("ticket") || window.location.hash === "#register") {
         switchView("register");
-        // Clean up URL parameters so it doesn't trigger loops
         if (params.has("ticket")) {
           window.history.replaceState({}, document.title, window.location.pathname + "#register");
         }
@@ -522,15 +655,19 @@
       event.preventDefault();
       
       var camperName = document.getElementById("camperName").value.trim();
-      var camperAge = document.getElementById("camperAge").value.trim();
+      var camperDOB = document.getElementById("camperDOB").value;
+      var camperGrade = document.getElementById("camperGrade").value;
       var parentName = document.getElementById("parentName").value.trim();
-      var parentEmail = document.getElementById("parentEmail").value.trim();
+      var parentAddress = document.getElementById("parentAddress").value.trim();
       var parentPhone = document.getElementById("parentPhone").value.trim();
+      var homePhone = document.getElementById("homePhone").value.trim();
+      var parentEmail = document.getElementById("parentEmail").value.trim();
       var shirtSize = document.getElementById("shirtSize").value;
       var medicalNotes = document.getElementById("medicalNotes").value.trim();
+      var waiverAgreed = document.getElementById("waiverAgree").checked;
 
-      let venmoHandle = "Neville-Nation-Basketball";
-      let tuitionAmount = "150.00";
+      let venmoHandle = "Noah-Neville";
+      let tuitionAmount = "315.00";
       let coachContact = "noah@nevillenation.com · (555) 123-4567";
 
       try {
@@ -550,12 +687,16 @@
           const newRegRef = push(regsRef);
           await set(newRegRef, {
             camperName,
-            camperAge,
+            camperDOB,
+            camperGrade,
             parentName,
-            parentEmail,
+            parentAddress,
             parentPhone,
+            homePhone,
+            parentEmail,
             shirtSize,
             medicalNotes,
+            waiverAgreed,
             status: "Pending Payment",
             timestamp: Date.now()
           });
@@ -571,7 +712,7 @@
       var venmoUrl = "https://account.venmo.com/pay?audience=private&amount=" + tuitionAmount + "&note=" + venmoNote + "&recipients=" + venmoHandle;
       
       document.getElementById("venmoPayButton").href = venmoUrl;
-      document.getElementById("venmoPayButton").textContent = "Pay $" + tuitionAmount + " via Venmo (" + venmoHandle + ")";
+      document.getElementById("venmoPayButton").textContent = "Pay $" + tuitionAmount + " via Venmo (@" + venmoHandle + ")";
       
       document.getElementById("paymentSection").classList.remove("hidden");
       document.getElementById("paymentSection").scrollIntoView({ behavior: 'smooth' });
