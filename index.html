@@ -279,11 +279,11 @@
             </div>
           </div>
 
-          <!-- Flyer Image Container with Fixed Full Height & Centering -->
+          <!-- Flyer Image Container with Fixed Scaling & Centering -->
           <div class="lg:col-span-5">
             <div class="bg-gradient-to-br from-brand-navy to-brand-navyCard text-white rounded-3xl p-6 sm:p-8 border border-brand-navyBorder shadow-xl text-center">
               <div class="w-full mx-auto rounded-2xl bg-white/5 border-2 border-dashed border-brand-redLight flex items-center justify-center p-3 mb-6 overflow-hidden">
-                <img src="IMG_2677.PNG" alt="Neville Nation Flyer" class="w-full h-auto max-h-[500px] object-contain rounded-xl mx-auto">
+                <img src="IMG_2677.PNG" alt="Neville Nation Flyer" class="w-full h-auto max-h-[450px] object-contain rounded-xl mx-auto">
               </div>
               <h3 class="font-display text-xl sm:text-2xl uppercase tracking-wide mb-3">
                 Hard Work &amp; Discipline
@@ -374,7 +374,7 @@
               Ready to Lock In Your Spot?
             </h2>
             <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6 sm:mb-7">
-              Fill out camper details, sign the waiver, and unlock payment instantly! Questions? Email <a href="mailto:nrnevil@carrollk12.org" class="underline text-white font-semibold">nrnevil@carrollk12.org</a>.
+              Fill out camper details, sign the waiver, verify your email, and complete registration! Questions? Email <a href="mailto:nrnevil@carrollk12.org" class="underline text-white font-semibold">nrnevil@carrollk12.org</a>.
             </p>
             <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
               <button id="bottomRegisterBtn" onclick="switchView('register')" class="bg-brand-red hover:bg-brand-redLight text-white font-bold px-6 py-3.5 rounded-xl transition shadow-lg text-center">
@@ -478,6 +478,29 @@
             <textarea id="medicalNotes" rows="2" class="w-full p-3 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600" placeholder="Allergies, conditions, etc..."></textarea>
           </div>
 
+          <!-- Payment Option Selection -->
+          <div>
+            <label class="block text-sm font-bold text-slate-700 mb-2">Select how you plan to pay</label>
+            <div class="space-y-2">
+              <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-700">
+                <input type="radio" name="paymentMethod" value="Venmo" required class="text-blue-600" onchange="toggleCashNote(false)">
+                <span>Venmo (@Noah-Neville)</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-700">
+                <input type="radio" name="paymentMethod" value="Check" required class="text-blue-600" onchange="toggleCashNote(false)">
+                <span>Check (Payable to Noah Neville, mailed to 405 N Main Street, Mount Airy 21771)</span>
+              </label>
+              <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-700">
+                <input type="radio" name="paymentMethod" value="Cash" required class="text-blue-600" onchange="toggleCashNote(true)">
+                <span>Cash (Arrange with coaching staff)</span>
+              </label>
+            </div>
+            <div id="cashNoteContainer" class="hidden mt-3">
+              <label class="block text-xs font-bold text-slate-600 mb-1">Cash Payment Note / Arrangement Details</label>
+              <input type="text" id="cashNote" class="w-full p-2 border border-slate-300 rounded-lg text-xs bg-slate-50 focus:bg-white" placeholder="e.g. Will bring cash on first day of camp">
+            </div>
+          </div>
+
           <button type="submit" class="w-full bg-brand-red hover:bg-brand-redLight text-white font-bold py-3.5 px-4 rounded-xl transition cursor-pointer shadow-md">
             Save Details &amp; Proceed to Waiver →
           </button>
@@ -504,7 +527,7 @@
           <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-4">
             <label class="flex items-start gap-3 cursor-pointer font-semibold text-slate-900 text-sm">
               <input type="checkbox" id="waiverAgree" required class="w-4 h-4 text-blue-600 rounded mt-0.5 shrink-0">
-              <span>I have read and agree to the Permission &amp; Liability Release and Concussion Protocol terms for <span id="waiverParentNameDisplay" class="underline">Parent/Guardian</span>.</span>
+              <span>I have read and agree to the Permission &amp; Liability Release and Concussion Protocol terms for <span id="waiverParentNameDisplay" class="underline font-bold">Parent/Guardian</span>.</span>
             </label>
           </div>
 
@@ -514,14 +537,13 @@
         </form>
       </div>
 
-      <!-- STEP 3: OSS AUTH VERIFICATION GATE (AFTER WAIVER) -->
+      <!-- STEP 3: OSS AUTH VERIFICATION GATE (PRODUCTION READY) -->
       <div style="background: #eff6ff; color: #183153; padding: 25px; border-radius: 16px; border: 1px solid #dce7f5; margin-bottom: 20px;" id="step3AuthGate" class="hidden">
         <div class="inline-block bg-[#e5efff] text-[#2563eb] rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider mb-3">Step 3 of 4: Secure Verification</div>
         <h2 id="authTitle" style="color: #183153; font-size: 22px; font-weight: bold; margin-bottom: 8px;">Verify your email to complete registration</h2>
         <p id="authDesc" style="color: #62748a; font-size: 14px; line-height: 1.5; margin-bottom: 15px;">Complete the quick email verification check below to unlock payment.</p>
         <div id="authStatus" style="padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; color: #334155; word-break: break-word;">Initializing verification...</div>
         <button id="retryBtn" class="hidden bg-[#2563eb] text-white font-bold py-2.5 px-4 rounded-lg w-full mt-4 cursor-pointer">Try Again</button>
-        <button id="devSimulateBtn" class="bg-[#475569] text-white font-bold py-2 px-4 rounded-lg w-full mt-3 text-xs cursor-pointer">[Dev] Simulate Approved Ticket</button>
       </div>
 
       <!-- STEP 4: PAYMENT PORTAL & SIMPLE CONFIRMATION MESSAGE -->
@@ -531,7 +553,7 @@
           <h2 class="text-2xl font-bold text-slate-900 mb-2">Registration &amp; Waiver Complete!</h2>
           <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-emerald-800 text-sm mb-4 space-y-2">
             <p><strong>Unique Camper Tracking ID:</strong> <span id="displayRegId" class="font-mono font-bold bg-white px-2 py-0.5 rounded border border-emerald-200">NN-00000000</span></p>
-            <p><strong>Payment Options:</strong> Complete tuition via Venmo below (<span id="displayVenmoHandle">@Noah-Neville</span>), cash, or mail a check payable to <strong>Noah Neville</strong> to <strong>405 N Main Street, Mount Airy 21771</strong> (include Tracking ID on memo).</p>
+            <p id="paymentInstructionsText"><strong>Payment Instructions:</strong> Complete tuition via Venmo below (<span id="displayVenmoHandle">@Noah-Neville</span>), cash, or mail a check payable to <strong>Noah Neville</strong> to <strong>405 N Main Street, Mount Airy 21771</strong> (include Tracking ID on memo).</p>
           </div>
           <p class="text-sm text-slate-600 mb-2"><strong>Camp Tuition:</strong> $<span id="displayTuition">315.00</span></p>
           <p class="text-sm text-slate-600 mb-6"><strong>Questions / Contact:</strong> <span id="displayCoachContact">nrnevil@carrollk12.org · (555) 123-4567</span></p>
@@ -610,7 +632,8 @@
   </script>
 
   <script>
-    window.DEV_BYPASS_AUTH = true; // Set to false when ready for production
+    // PRODUCTION MODE (Auth enabled)
+    window.DEV_BYPASS_AUTH = false; 
 
     function generateRegistrationID() {
       const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
@@ -624,7 +647,16 @@
     var authScriptLoaded = false;
     var cachedFormData = null;
     var currentRegId = null;
-    var verifiedUserEmail = "";
+
+    function toggleCashNote(show) {
+      const container = document.getElementById("cashNoteContainer");
+      if (show) {
+        container.classList.remove("hidden");
+      } else {
+        container.classList.add("hidden");
+        document.getElementById("cashNote").value = "";
+      }
+    }
 
     function updateStepTracker(activeStep) {
       for (let i = 1; i <= 4; i++) {
@@ -668,10 +700,7 @@
       if (params.has("ticket") || window.location.hash === "#register") {
         switchView("register");
         if (params.has("ticket")) {
-          // If returning from verification gate
-          document.getElementById("step1DetailsSection").classList.add("hidden");
-          document.getElementById("step2WaiverSection").classList.add("hidden");
-          document.getElementById("step3AuthGate").classList.add("hidden");
+          // Returning from verification gate
           loadPaymentPortal();
           window.history.replaceState({}, document.title, window.location.pathname + "#register");
         }
@@ -694,7 +723,6 @@
     var authGate = document.getElementById("step3AuthGate");
     var authStatus = document.getElementById("authStatus");
     var retryBtn = document.getElementById("retryBtn");
-    var devSimulateBtn = document.getElementById("devSimulateBtn");
 
     function setAuthState(title, desc, msg, showRetry) {
       detailsSection.classList.add("hidden");
@@ -715,6 +743,8 @@
         return;
       }
 
+      const selectedPayment = document.querySelector('input[name="paymentMethod"]:checked');
+
       cachedFormData = {
         camperName: document.getElementById("camperName").value.trim(),
         camperDOB: document.getElementById("camperDOB").value,
@@ -725,6 +755,8 @@
         parentEmail: document.getElementById("parentEmailInput").value.trim(),
         shirtSize: document.getElementById("shirtSize").value,
         medicalNotes: document.getElementById("medicalNotes").value.trim(),
+        paymentMethod: selectedPayment ? selectedPayment.value : "Venmo",
+        cashNote: document.getElementById("cashNote").value.trim(),
         waiverAgreed: false,
         status: "Pending Waiver",
         timestamp: Date.now()
@@ -739,7 +771,7 @@
       waiverSection.scrollIntoView({ behavior: 'smooth' });
     }
 
-    // STEP 2: Waiver Submit -> Move to Step 3 Auth Gate
+    // STEP 2: Waiver Submit -> Save to Firebase & Move to Step 3 Auth Gate
     async function handleWaiverSubmit(event) {
       event.preventDefault();
       var waiverAgreed = document.getElementById("waiverAgree").checked;
@@ -766,12 +798,6 @@
       }
 
       waiverSection.classList.add("hidden");
-
-      if (window.DEV_BYPASS_AUTH) {
-        loadPaymentPortal();
-        return;
-      }
-
       authGate.classList.remove("hidden");
       updateStepTracker(3);
 
@@ -829,7 +855,9 @@
             camp_address: campAddress,
             location_name: locName,
             location_address: locAddr,
-            coach_contact: coachContact
+            coach_contact: coachContact,
+            payment_method: cachedFormData ? cachedFormData.paymentMethod : "Venmo",
+            cash_note: cachedFormData ? (cachedFormData.cashNote || "None") : "None"
           };
 
           emailjs.send("service_default", "template_d9nww2j", templateParams)
@@ -850,7 +878,7 @@
           if (currentRegId) {
             await update(ref(db, 'registrations/' + currentRegId), {
               paymentAttempted: true,
-              status: "Attempted Venmo Payment",
+              status: "Verified & Payment Pending",
               confirmationEmail: confirmationEmailPayload
             });
 
@@ -877,6 +905,7 @@
 
       var camperNameDisplay = cachedFormData ? cachedFormData.camperName : "Camper";
       var regIdDisplay = cachedFormData ? cachedFormData.registrationId : (currentRegId || "NN-00000000");
+      var payMethod = cachedFormData ? cachedFormData.paymentMethod : "Venmo";
 
       document.getElementById("displayRegId").textContent = regIdDisplay;
       document.getElementById("displayTuition").textContent = tuitionAmount;
@@ -884,12 +913,24 @@
       document.getElementById("displayAddress").textContent = campAddress;
       document.getElementById("displayCoachContact").textContent = coachContact;
 
-      var venmoNote = encodeURIComponent("Neville Nation Basketball - " + camperNameDisplay + " | ID: " + regIdDisplay);
-      var venmoUrl = "https://account.venmo.com/pay?audience=private&amount=" + tuitionAmount + "&note=" + venmoNote + "&recipients=" + venmoHandle;
-      
-      document.getElementById("venmoPayButton").href = venmoUrl;
-      document.getElementById("venmoPayButton").textContent = "Pay $" + tuitionAmount + " via Venmo (@" + venmoHandle + ")";
-      
+      const payInstructions = document.getElementById("paymentInstructionsText");
+      const venmoBtn = document.getElementById("venmoPayButton");
+
+      if (payMethod === "Cash") {
+        payInstructions.innerHTML = `<strong>Payment Instructions:</strong> You selected <strong>Cash Payment</strong>. Please coordinate with Coach Noah Neville to complete your cash tuition. (Tracking ID: ${regIdDisplay})`;
+        venmoBtn.classList.add("hidden");
+      } else if (payMethod === "Check") {
+        payInstructions.innerHTML = `<strong>Payment Instructions:</strong> Mail a check payable to <strong>Noah Neville</strong> to <strong>405 N Main Street, Mount Airy 21771</strong>. Please write Tracking ID <strong>${regIdDisplay}</strong> on the memo line.`;
+        venmoBtn.classList.add("hidden");
+      } else {
+        payInstructions.innerHTML = `<strong>Payment Instructions:</strong> Complete tuition via Venmo below (<span id="displayVenmoHandle">@${venmoHandle}</span>) or mail check.`;
+        venmoBtn.classList.remove("hidden");
+        var venmoNote = encodeURIComponent("Neville Nation Basketball - " + camperNameDisplay + " | ID: " + regIdDisplay);
+        var venmoUrl = "https://account.venmo.com/pay?audience=private&amount=" + tuitionAmount + "&note=" + venmoNote + "&recipients=" + venmoHandle;
+        venmoBtn.href = venmoUrl;
+        venmoBtn.textContent = "Pay $" + tuitionAmount + " via Venmo (@" + venmoHandle + ")";
+      }
+
       document.getElementById("step4PaymentSection").classList.remove("hidden");
       document.getElementById("step4PaymentSection").scrollIntoView({ behavior: 'smooth' });
     }
@@ -943,12 +984,6 @@
         var url = new URL(window.location.href);
         url.searchParams.delete("ticket");
         window.location.assign(url.href);
-      });
-    }
-
-    if (devSimulateBtn) {
-      devSimulateBtn.addEventListener("click", function () {
-        loadPaymentPortal();
       });
     }
 
