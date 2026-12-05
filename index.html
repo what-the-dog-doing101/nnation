@@ -116,7 +116,7 @@
 
             <div class="mt-6 flex items-start sm:items-center gap-2 text-xs text-slate-300">
               <svg class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5 sm:mt-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z"></path></svg>
-              <span>Secure Sign-Up: Verify email, complete waiver, and sync data instantly to dashboard!</span>
+              <span>Secure Sign-Up: Enter camper details, verify email, sign the separate waiver, and unlock payment!</span>
             </div>
           </div>
         </div>
@@ -212,7 +212,7 @@
               </div>
               <div>
                 <h4 class="font-bold text-brand-navy text-base">Morning Session</h4>
-                <p class="text-sm text-slate-600 mt-1">Attendance & stretching, ball handling drills, shooting drills, defensive drills, and daily games.</p>
+                <p class="text-sm text-slate-600 mt-1">Attendance &amp; stretching, ball handling drills, shooting drills, defensive drills, and daily games.</p>
               </div>
             </div>
 
@@ -290,11 +290,11 @@
                 </li>
                 <li class="flex items-center gap-3">
                   <span class="w-2 h-2 rounded-full bg-brand-redLight shrink-0"></span>
-                  <span>Daily contests & tournament play</span>
+                  <span>Daily contests &amp; tournament play</span>
                 </li>
                 <li class="flex items-center gap-3">
                   <span class="w-2 h-2 rounded-full bg-brand-redLight shrink-0"></span>
-                  <span>Official camp T-shirt & awards included</span>
+                  <span>Official camp T-shirt &amp; awards included</span>
                 </li>
               </ul>
             </div>
@@ -372,7 +372,7 @@
               Ready to Lock In Your Spot?
             </h2>
             <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-6 sm:mb-7">
-              Fill out your registration form first, complete email verification, sign the official liability waiver, and unlock payment instantly!
+              Enter your camper details first, verify your email, sign the separate official liability waiver, and unlock payment instantly!
             </p>
             <div class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 sm:gap-4">
               <button id="bottomRegisterBtn" onclick="switchView('register')" class="bg-brand-red hover:bg-brand-redLight text-white font-bold px-6 py-3.5 rounded-xl transition shadow-lg text-center">
@@ -385,9 +385,20 @@
       </section>
     </div>
 
-    <!-- ================= VIEW 2: REGISTRATION -> AUTH -> WAIVER -> PAYMENT ================= -->
+    <!-- ================= VIEW 2: SEPARATE STEPS (1: DETAILS -> 2: AUTH -> 3: WAIVER -> 4: PAYMENT) ================= -->
     <div id="viewRegister" class="hidden py-8 sm:py-12 px-4 max-w-xl mx-auto">
       
+      <!-- Step Progress Indicator -->
+      <div id="stepTracker" class="flex items-center justify-between mb-6 px-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+        <span id="badgeStep1" class="text-brand-red">1. Camper Details</span>
+        <span>→</span>
+        <span id="badgeStep2">2. Verify</span>
+        <span>→</span>
+        <span id="badgeStep3">3. Waiver</span>
+        <span>→</span>
+        <span id="badgeStep4">4. Payment</span>
+      </div>
+
       <!-- Sold Out / Capacity Reached Banner -->
       <div id="soldOutBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-8 text-center shadow-lg mb-6">
         <div class="inline-block bg-amber-100 text-amber-800 text-xs font-bold uppercase px-3 py-1 rounded-full mb-3">Camp Full</div>
@@ -398,13 +409,13 @@
         <button onclick="switchView('home')" class="bg-brand-navy text-white font-bold px-6 py-3 rounded-xl transition">Return to Home</button>
       </div>
 
-      <!-- Step 1: Initial Registration Form -->
-      <div id="protectedCampForm" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-lg mb-6">
-        <div class="inline-block bg-brand-red/10 text-brand-red text-xs font-bold uppercase px-3 py-1 rounded-full mb-4">Step 1: Camper Information (⚡ Spots Fill Fast!)</div>
-        <h2 class="text-2xl font-bold text-slate-900 mb-2">Registration Form</h2>
-        <p class="text-sm text-slate-600 mb-6">Fill out your camper and parent details below. Data syncs instantly for Coach Noah's dashboard.</p>
+      <!-- STEP 1: CAMPER & PARENT DETAILS ONLY (No Waiver Included Here) -->
+      <div id="step1DetailsSection" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-lg mb-6">
+        <div class="inline-block bg-brand-red/10 text-brand-red text-xs font-bold uppercase px-3 py-1 rounded-full mb-4">Step 1 of 4: Camper Details (⚡ Spots Fill Fast!)</div>
+        <h2 class="text-2xl font-bold text-slate-900 mb-2">Camper &amp; Parent Details</h2>
+        <p class="text-sm text-slate-600 mb-6">Enter your camper's information below. You will review and sign the official liability waiver in a separate step after email verification.</p>
 
-        <form id="registrationForm" onsubmit="handleRegistrationSubmit(event)" class="space-y-4">
+        <form id="registrationForm" onsubmit="handleDetailsSubmit(event)" class="space-y-4">
           <div>
             <label class="block text-sm font-bold text-slate-700 mb-1">Camper Full Name</label>
             <input type="text" id="camperName" required class="w-full p-3 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-600" placeholder="e.g., Jordan Neville">
@@ -470,50 +481,58 @@
           </div>
 
           <button type="submit" class="w-full bg-brand-red hover:bg-brand-redLight text-white font-bold py-3.5 px-4 rounded-xl transition cursor-pointer shadow-md">
-            Proceed to Email Verification →
+            Save Details &amp; Proceed to Verification →
           </button>
         </form>
       </div>
 
-      <!-- Step 2: OSS Auth Verification Gate -->
-      <div style="background: #eff6ff; color: #183153; padding: 25px; border-radius: 16px; border: 1px solid #dce7f5; margin-bottom: 20px;" id="authGate" class="hidden">
-        <div class="inline-block bg-[#e5efff] text-[#2563eb] rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider mb-3">Step 2: Secure Verification</div>
+      <!-- STEP 2: OSS AUTH VERIFICATION GATE -->
+      <div style="background: #eff6ff; color: #183153; padding: 25px; border-radius: 16px; border: 1px solid #dce7f5; margin-bottom: 20px;" id="step2AuthGate" class="hidden">
+        <div class="inline-block bg-[#e5efff] text-[#2563eb] rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider mb-3">Step 2 of 4: Secure Verification</div>
         <h2 id="authTitle" style="color: #183153; font-size: 22px; font-weight: bold; margin-bottom: 8px;">Verify your email to continue</h2>
-        <p id="authDesc" style="color: #62748a; font-size: 14px; line-height: 1.5; margin-bottom: 15px;">Complete the quick email verification check below to unlock the official liability waiver and payment portal.</p>
+        <p id="authDesc" style="color: #62748a; font-size: 14px; line-height: 1.5; margin-bottom: 15px;">Complete the quick email verification check below to unlock the separate liability waiver and payment portal.</p>
         <div id="authStatus" style="padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; color: #334155; word-break: break-word;">Initializing verification...</div>
         <button id="retryBtn" class="hidden bg-[#2563eb] text-white font-bold py-2.5 px-4 rounded-lg w-full mt-4 cursor-pointer">Try Again</button>
         <button id="devSimulateBtn" class="bg-[#475569] text-white font-bold py-2 px-4 rounded-lg w-full mt-3 text-xs cursor-pointer">[Dev] Simulate Approved Ticket</button>
       </div>
 
-      <!-- Step 3: Liability Waiver (Shown AFTER Authentication) -->
-      <div id="waiverSection" class="hidden bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-lg mb-6">
-        <div class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold uppercase px-3 py-1 rounded-full mb-4">Step 3: Liability Waiver &amp; Release</div>
+      <!-- STEP 3: SEPARATE LIABILITY WAIVER SCREEN -->
+      <div id="step3WaiverSection" class="hidden bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-lg mb-6">
+        <div class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold uppercase px-3 py-1 rounded-full mb-4">Step 3 of 4: Liability Waiver</div>
         <h2 class="text-2xl font-bold text-slate-900 mb-2">Permission &amp; Liability Release</h2>
-        <p class="text-sm text-slate-600 mb-4">Email verified successfully! Please review and agree to the official waiver below to complete your registration.</p>
+        <p class="text-sm text-slate-600 mb-4">Email verified! Please review and agree to the official waiver separately below before proceeding to payment.</p>
 
-        <form id="waiverForm" onsubmit="handleWaiverSubmit(event)" class="space-y-4">
-          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 text-xs text-slate-600 space-y-2 max-h-48 overflow-y-auto">
-            <strong class="text-slate-900 block font-bold">Official Permission &amp; Liability Release Terms:</strong>
-            <p>I certify that my child is physically able to participate in Neville Nation Basketball Camp. I acknowledge the risk of physical injury and release Noah Neville, Carroll County Public Schools, its employees, and volunteers from any liability, claims, expenses, or actions arising from injury or harm related to camp participation.</p>
+        <form id="waiverForm" onsubmit="handleWaiverSubmit(event)" class="space-y-5">
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 text-xs text-slate-700 space-y-3 leading-relaxed">
+            <strong class="text-slate-900 block font-bold text-sm">Official Permission &amp; Liability Release Terms:</strong>
+            <p>
+              I certify that my child (<span id="waiverCamperNameDisplay" class="font-bold text-slate-900">Camper</span>) is physically able to participate in Neville Nation Basketball Camp. I acknowledge the inherent risk of physical injury associated with athletic activity and hereby release Noah Neville, Carroll County Public Schools, its employees, and volunteers from any liability, claims, expenses, or actions arising from injury or harm related to camp participation.
+            </p>
+            <p>
+              In the event of a medical emergency where I cannot be reached immediately, I authorize the camp staff to secure emergency medical treatment for my child.
+            </p>
           </div>
 
-          <label class="flex items-center gap-2 cursor-pointer font-semibold text-slate-800 text-sm">
-            <input type="checkbox" id="waiverAgree" required class="w-4 h-4 text-blue-600 rounded">
-            <span>I agree to the Permission &amp; Liability Release terms</span>
-          </label>
+          <div class="bg-blue-50/60 border border-blue-200 rounded-xl p-4">
+            <label class="flex items-start gap-3 cursor-pointer font-semibold text-slate-900 text-sm">
+              <input type="checkbox" id="waiverAgree" required class="w-4 h-4 text-blue-600 rounded mt-0.5 shrink-0">
+              <span>I have read and agree to the Permission &amp; Liability Release terms for <span id="waiverParentNameDisplay" class="underline">Parent/Guardian</span>.</span>
+            </label>
+          </div>
 
           <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 px-4 rounded-xl transition cursor-pointer shadow-md">
-            Confirm Waiver &amp; View Payment Options →
+            Sign Waiver &amp; Unlock Payment →
           </button>
         </form>
       </div>
 
-      <!-- Step 4: Payment Portal (Loaded dynamically from Firebase settings) -->
-      <div id="paymentSection" class="hidden bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-lg">
-        <div class="inline-block bg-sky-100 text-sky-800 text-xs font-bold uppercase px-3 py-1 rounded-full mb-4">Step 4: Secure Payment Portal</div>
+      <!-- STEP 4: PAYMENT PORTAL (Loaded dynamically from Firebase settings) -->
+      <div id="step4PaymentSection" class="hidden bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-lg">
+        <div class="inline-block bg-sky-100 text-sky-800 text-xs font-bold uppercase px-3 py-1 rounded-full mb-4">Step 4 of 4: Secure Payment Portal</div>
         <h2 class="text-2xl font-bold text-slate-900 mb-2">Registration &amp; Waiver Complete!</h2>
-        <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-emerald-800 text-sm mb-4">
-          <strong>Payment Options:</strong> Complete your camp tuition securely via Venmo below (<span id="displayVenmoHandle">@Noah-Neville</span>), or mail a check payable to Noah Neville to <span id="displayAddress">405 N Main Street, Mount Airy, MD 21771</span>.
+        <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl text-emerald-800 text-sm mb-4 space-y-2">
+          <p><strong>Unique Camper Tracking ID:</strong> <span id="displayRegId" class="font-mono font-bold bg-white px-2 py-0.5 rounded border border-emerald-200">NN-00000000</span></p>
+          <p><strong>Payment Options:</strong> Complete your camp tuition securely via Venmo below (<span id="displayVenmoHandle">@Noah-Neville</span>), or mail a check payable to Noah Neville to <span id="displayAddress">405 N Main Street, Mount Airy, MD 21771</span> (include your Tracking ID on the memo line).</p>
         </div>
         <p class="text-sm text-slate-600 mb-2"><strong>Camp Tuition:</strong> $<span id="displayTuition">315.00</span></p>
         <p class="text-sm text-slate-600 mb-6"><strong>Coach Contact:</strong> <span id="displayCoachContact">noah@nevillenation.com · (555) 123-4567</span></p>
@@ -589,13 +608,14 @@
 
         let regCount = 0;
         if (regsSnap.exists()) {
-          regCount = Object.keys(regsSnap.val()).length;
+          regCount = Object.values(regsSnap.val()).filter(r => r.status !== "Archived").length;
         }
 
         if (regCount >= capacity) {
           window.CAMP_SOLD_OUT = true;
           document.getElementById('soldOutBanner').classList.remove('hidden');
-          document.getElementById('protectedCampForm').classList.add('hidden');
+          document.getElementById('step1DetailsSection').classList.add('hidden');
+          document.getElementById('stepTracker').classList.add('hidden');
           ['heroRegisterBtn', 'bannerRegisterBtn', 'bottomRegisterBtn', 'navRegisterBtn'].forEach(id => {
             const btn = document.getElementById(id);
             if (btn) {
@@ -625,10 +645,27 @@
       return id;
     }
 
-    // --- VIEW CONTROLLER ---
+    // --- VIEW & STEP CONTROLLER ---
     var authScriptLoaded = false;
     var cachedFormData = null;
     var currentRegId = null;
+
+    function updateStepTracker(activeStep) {
+      for (let i = 1; i <= 4; i++) {
+        const badge = document.getElementById("badgeStep" + i);
+        if (badge) {
+          if (i === activeStep) {
+            badge.classList.add("text-brand-red");
+            badge.classList.remove("text-emerald-600");
+          } else if (i < activeStep) {
+            badge.classList.add("text-emerald-600");
+            badge.classList.remove("text-brand-red");
+          } else {
+            badge.classList.remove("text-brand-red", "text-emerald-600");
+          }
+        }
+      }
+    }
 
     function switchView(viewName) {
       document.getElementById("viewHome").classList.add("hidden");
@@ -640,7 +677,8 @@
         document.getElementById("viewRegister").classList.remove("hidden");
         if (window.CAMP_SOLD_OUT) {
           document.getElementById("soldOutBanner").classList.remove("hidden");
-          document.getElementById("protectedCampForm").classList.add("hidden");
+          document.getElementById("step1DetailsSection").classList.add("hidden");
+          document.getElementById("stepTracker").classList.add("hidden");
         }
       }
       window.scrollTo(0, 0);
@@ -651,8 +689,9 @@
       if (params.has("ticket") || window.location.hash === "#register") {
         switchView("register");
         if (params.has("ticket")) {
-          document.getElementById("protectedCampForm").classList.add("hidden");
-          document.getElementById("authGate").classList.remove("hidden");
+          document.getElementById("step1DetailsSection").classList.add("hidden");
+          document.getElementById("step2AuthGate").classList.remove("hidden");
+          updateStepTracker(2);
           if (!authScriptLoaded) {
             loadAuthScript();
             authScriptLoaded = true;
@@ -664,8 +703,8 @@
       }
     });
 
-    // --- STEP 1: FORM SUBMIT -> SAVE UNIQUE ID & STATS TO FIREBASE ---
-    async function handleRegistrationSubmit(event) {
+    // --- STEP 1: DETAILS SUBMIT -> SAVE UNIQUE ID & STATS TO FIREBASE ---
+    async function handleDetailsSubmit(event) {
       event.preventDefault();
       
       if (window.CAMP_SOLD_OUT) {
@@ -723,21 +762,23 @@
         console.error("Database save error:", err);
       }
 
+      // Hide Step 1 Details
+      document.getElementById("step1DetailsSection").classList.add("hidden");
+
       if (window.DEV_BYPASS_AUTH) {
-        document.getElementById("protectedCampForm").classList.add("hidden");
-        unlockWaiver(parentEmailVal);
+        unlockSeparateWaiver(parentEmailVal);
         return;
       }
 
-      // Hide form, show Auth Gate
-      document.getElementById("protectedCampForm").classList.add("hidden");
-      document.getElementById("authGate").classList.remove("hidden");
+      // Show Step 2 Auth Gate
+      document.getElementById("step2AuthGate").classList.remove("hidden");
+      updateStepTracker(2);
 
       if (!authScriptLoaded) {
         loadAuthScript();
         authScriptLoaded = true;
       }
-      document.getElementById("authGate").scrollIntoView({ behavior: 'smooth' });
+      document.getElementById("step2AuthGate").scrollIntoView({ behavior: 'smooth' });
     }
 
     // --- OSS AUTH CONFIGURATION ---
@@ -750,8 +791,8 @@
     var AUTH_SCRIPT_URL = "https://what-the-dog-doing101.github.io/ossauth2/ossauth2.js";
     var authFinished = false;
 
-    var authGate = document.getElementById("authGate");
-    var waiverSection = document.getElementById("waiverSection");
+    var authGate = document.getElementById("step2AuthGate");
+    var waiverSection = document.getElementById("step3WaiverSection");
     var authStatus = document.getElementById("authStatus");
     var retryBtn = document.getElementById("retryBtn");
     var devSimulateBtn = document.getElementById("devSimulateBtn");
@@ -765,13 +806,17 @@
       retryBtn.classList.toggle("hidden", !showRetry);
     }
 
-    async function unlockWaiver(email = "parent@example.com") {
+    // --- STEP 3: REVEAL SEPARATE WAIVER SCREEN ---
+    async function unlockSeparateWaiver(email = "parent@example.com") {
       authFinished = true;
       authGate.classList.add("hidden");
       waiverSection.classList.remove("hidden");
+      updateStepTracker(3);
 
       if (cachedFormData) {
         cachedFormData.parentEmail = email || cachedFormData.parentEmail;
+        document.getElementById("waiverCamperNameDisplay").textContent = cachedFormData.camperName || "Camper";
+        document.getElementById("waiverParentNameDisplay").textContent = cachedFormData.parentName || "Parent/Guardian";
       }
 
       try {
@@ -787,7 +832,6 @@
       waiverSection.scrollIntoView({ behavior: 'smooth' });
     }
 
-    // --- STEP 3: WAIVER SUBMIT -> UNLOCK PAYMENT ---
     async function handleWaiverSubmit(event) {
       event.preventDefault();
       var waiverAgreed = document.getElementById("waiverAgree").checked;
@@ -801,18 +845,21 @@
         if (window.nevilleDB && currentRegId) {
           const { db, ref, set } = window.nevilleDB;
           await set(ref(db, 'registrations/' + currentRegId + '/waiverAgreed'), true);
+          await set(ref(db, 'registrations/' + currentRegId + '/waiverTimestamp'), Date.now());
           await set(ref(db, 'registrations/' + currentRegId + '/status'), "Pending Payment");
         }
       } catch (err) {
         console.error("Waiver update error:", err);
       }
 
-      document.getElementById("waiverSection").classList.add("hidden");
+      waiverSection.classList.add("hidden");
       await loadPaymentPortal();
     }
 
     // --- STEP 4: LOAD PAYMENT PORTAL WITH UNIQUE ID TRACEABILITY ---
     async function loadPaymentPortal() {
+      updateStepTracker(4);
+
       let venmoHandle = "Noah-Neville";
       let tuitionAmount = "315.00";
       let coachContact = "noah@nevillenation.com · (555) 123-4567";
@@ -820,7 +867,7 @@
 
       try {
         if (window.nevilleDB) {
-          const { db, ref, get } = window.nevilleDB;
+          const { db, ref, get, set } = window.nevilleDB;
           const settingsRef = ref(db, 'settings');
           const settingsSnap = await get(settingsRef);
           if (settingsSnap.exists()) {
@@ -840,13 +887,14 @@
         console.error("Failed to load Firebase settings or log payment attempt:", err);
       }
 
+      var camperNameDisplay = cachedFormData ? cachedFormData.camperName : "Camper";
+      var regIdDisplay = cachedFormData ? cachedFormData.registrationId : (currentRegId || "NN-00000000");
+
+      document.getElementById("displayRegId").textContent = regIdDisplay;
       document.getElementById("displayTuition").textContent = tuitionAmount;
       document.getElementById("displayVenmoHandle").textContent = "@" + venmoHandle;
       document.getElementById("displayAddress").textContent = campAddress;
       document.getElementById("displayCoachContact").textContent = coachContact;
-
-      var camperNameDisplay = cachedFormData ? cachedFormData.camperName : "Camper";
-      var regIdDisplay = cachedFormData ? cachedFormData.registrationId : "NN-00000000";
 
       var venmoNote = encodeURIComponent("Neville Nation Basketball - " + camperNameDisplay + " | ID: " + regIdDisplay);
       var venmoUrl = "https://account.venmo.com/pay?audience=private&amount=" + tuitionAmount + "&note=" + venmoNote + "&recipients=" + venmoHandle;
@@ -854,12 +902,12 @@
       document.getElementById("venmoPayButton").href = venmoUrl;
       document.getElementById("venmoPayButton").textContent = "Pay $" + tuitionAmount + " via Venmo (ID: " + regIdDisplay + ")";
       
-      document.getElementById("paymentSection").classList.remove("hidden");
-      document.getElementById("paymentSection").scrollIntoView({ behavior: 'smooth' });
+      document.getElementById("step4PaymentSection").classList.remove("hidden");
+      document.getElementById("step4PaymentSection").scrollIntoView({ behavior: 'smooth' });
     }
 
     function AUTH_APPROVED(details) {
-      unlockWaiver(details && details.email ? details.email : (cachedFormData ? cachedFormData.parentEmail : "verified.parent@gmail.com"));
+      unlockSeparateWaiver(details && details.email ? details.email : (cachedFormData ? cachedFormData.parentEmail : "verified.parent@gmail.com"));
     }
 
     function AUTH_PENDING(details) {
@@ -912,7 +960,7 @@
 
     if (devSimulateBtn) {
       devSimulateBtn.addEventListener("click", function () {
-        unlockWaiver(cachedFormData ? cachedFormData.parentEmail : "test.parent@nevillenation.com");
+        unlockSeparateWaiver(cachedFormData ? cachedFormData.parentEmail : "test.parent@nevillenation.com");
       });
     }
 
