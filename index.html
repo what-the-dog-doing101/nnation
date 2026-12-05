@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Neville Nation Basketball Camp</title>
+  <!-- Favicon from your GitHub repository -->
   <link rel="icon" type="image/jpeg" href="image_9845ca66.jpg">
   <!-- Load Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -40,9 +41,8 @@
   <header class="sticky top-0 z-40 bg-brand-navy/95 backdrop-blur-md border-b border-brand-navyBorder text-white">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
       <a href="#" onclick="switchView('home')" class="flex items-center gap-3 group cursor-pointer">
-        <div class="w-12 h-12 rounded-xl bg-brand-red/20 border-2 border-dashed border-brand-redLight flex flex-col items-center justify-center text-center p-1 group-hover:bg-brand-red/30 transition">
-          <span class="text-[9px] font-bold uppercase tracking-tighter text-red-200 leading-tight">NEVILLE<br>NATION</span>
-        </div>
+        <!-- Logo from your GitHub repository -->
+        <img src="IMG_2677.png" alt="Neville Nation Logo" class="w-12 h-12 rounded-xl object-cover shadow-sm">
         <div>
           <div class="font-display text-xl sm:text-2xl tracking-wide uppercase leading-none text-white">
             Neville Nation
@@ -194,7 +194,7 @@
           <div class="lg:col-span-5">
             <div class="bg-gradient-to-br from-brand-navy to-brand-navyCard text-white rounded-3xl p-8 border border-brand-navyBorder shadow-xl">
               <div class="w-24 h-24 mx-auto rounded-2xl bg-white/5 border-2 border-dashed border-brand-redLight flex items-center justify-center text-center p-2 mb-6">
-                <span class="text-xs font-bold uppercase tracking-wider text-red-200">NEVILLE NATION</span>
+                <img src="IMG_2677.png" alt="Logo" class="max-h-full object-contain">
               </div>
               <h3 class="font-display text-2xl uppercase text-center tracking-wide mb-3">
                 Hard Work &amp; Discipline
@@ -357,7 +357,6 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, ref, get, push, set } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-    // Official Firebase Configuration for Neville Nation Basketball
     const firebaseConfig = {
       apiKey: "AIzaSyC9dLDPLW557-dgR-wXcXavxdbZfomey0Y",
       authDomain: "neville-nation-basketball.firebaseapp.com",
@@ -370,13 +369,13 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-
-    // Make db accessible globally for registration submit handler
     window.nevilleDB = { db, ref, get, push, set };
   </script>
 
   <script>
     // --- VIEW CONTROLLER ---
+    var authScriptLoaded = false;
+
     function switchView(viewName) {
       document.getElementById("viewHome").classList.add("hidden");
       document.getElementById("viewRegister").classList.add("hidden");
@@ -385,6 +384,11 @@
         document.getElementById("viewHome").classList.remove("hidden");
       } else if (viewName === 'register') {
         document.getElementById("viewRegister").classList.remove("hidden");
+        // ONLY load and trigger OSS Auth when user navigates to the Register view
+        if (!authScriptLoaded) {
+          loadAuthScript();
+          authScriptLoaded = true;
+        }
       }
       window.scrollTo(0, 0);
     }
@@ -486,6 +490,25 @@
       });
     }
 
+    function loadAuthScript() {
+      if (Number(window.AUTH_ENABLED) === 0) {
+        AUTH_DISABLED();
+        return;
+      }
+      var authScript = document.createElement("script");
+      authScript.src = AUTH_SCRIPT_URL;
+      authScript.type = "module";
+      authScript.onerror = function () {
+        setAuthState(
+          "Could not load verification",
+          "Please refresh the page or check your connection.",
+          "The OSS Auth JavaScript file could not be loaded.",
+          true
+        );
+      };
+      document.head.appendChild(authScript);
+    }
+
     // --- DYNAMIC DATABASE PAYMENT & REGISTRATION SUBMISSION ---
     async function handleRegistrationSubmit(event) {
       event.preventDefault();
@@ -498,7 +521,6 @@
       var shirtSize = document.getElementById("shirtSize").value;
       var medicalNotes = document.getElementById("medicalNotes").value.trim();
 
-      // Default fallback values if database fetch is pending
       let venmoHandle = "Neville-Nation-Basketball";
       let tuitionAmount = "150.00";
       let coachContact = "noah@nevillenation.com · (555) 123-4567";
@@ -507,7 +529,6 @@
         if (window.nevilleDB) {
           const { db, ref, get, push, set } = window.nevilleDB;
           
-          // 1. Fetch dynamic settings from RTDB (/settings node)
           const settingsRef = ref(db, 'settings');
           const settingsSnap = await get(settingsRef);
           if (settingsSnap.exists()) {
@@ -517,7 +538,6 @@
             if (val.coachContact) coachContact = val.coachContact;
           }
 
-          // 2. Push registration data to RTDB (/registrations node)
           const regsRef = ref(db, 'registrations');
           const newRegRef = push(regsRef);
           await set(newRegRef, {
@@ -536,7 +556,6 @@
         console.error("Database sync error (proceeding with defaults):", err);
       }
 
-      // Update UI payment elements dynamically
       document.getElementById("displayTuition").textContent = tuitionAmount;
       document.getElementById("displayCoachContact").textContent = coachContact;
 
@@ -548,23 +567,6 @@
       
       document.getElementById("paymentSection").classList.remove("hidden");
       document.getElementById("paymentSection").scrollIntoView({ behavior: 'smooth' });
-    }
-
-    if (Number(window.AUTH_ENABLED) === 0) {
-      AUTH_DISABLED();
-    } else {
-      var authScript = document.createElement("script");
-      authScript.src = AUTH_SCRIPT_URL;
-      authScript.type = "module";
-      authScript.onerror = function () {
-        setAuthState(
-          "Could not load verification",
-          "Please refresh the page or check your connection.",
-          "The OSS Auth JavaScript file could not be loaded.",
-          true
-        );
-      };
-      document.head.appendChild(authScript);
     }
   </script>
 </body>
