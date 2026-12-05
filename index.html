@@ -1271,20 +1271,23 @@ async function checkCampCapacity() {
     const regs = regSnap.exists() ? regSnap.val() : {};
     const currentCount = Object.keys(regs).length;
 
-    // If spots ARE available, lift the restrictions
+    const fullBanner = document.getElementById('fullCampBanner');
+
+    // If spots ARE available, lift restrictions smoothly without reloading
     if (currentCount < maxCapacity) {
-      // Reveal sensitive info back
+      // Reveal sensitive info/location/pricing elements
       const sensitiveElements = document.querySelectorAll('#locationTitle, #locationAddress, #campDatesDisplay, .camp-pricing-info, .sensitive-camp-info');
       sensitiveElements.forEach(el => {
         if (el) el.classList.remove('hidden');
       });
 
-      // Reload or restore normal register buttons (reloading page or resetting elements)
-      // Or simply let normal buttons work if you prefer, but keeping it simple: reload state or clear locks if not full
-       // Ensures clean unlock if spots opened up
+      // Remove full camp banner if it exists
+      if (fullBanner) {
+        fullBanner.remove();
+      }
     } else {
       // If full, ensure top banner explanation is present
-      if (!document.getElementById('fullCampBanner')) {
+      if (!fullBanner) {
         const topBanner = document.createElement('div');
         topBanner.id = 'fullCampBanner';
         topBanner.className = "bg-brand-red text-white text-center py-3 px-4 font-bold text-xs sm:text-sm uppercase tracking-wider sticky top-0 z-50 shadow-md";
@@ -1297,6 +1300,7 @@ async function checkCampCapacity() {
   }
 }
 
+// Run it once on load. DO NOT wrap this in a 1-second setInterval!
 checkCampCapacity();
 </script>
 </body>
