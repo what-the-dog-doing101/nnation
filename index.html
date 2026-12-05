@@ -1174,19 +1174,29 @@
     }
   
   </script>
- 
 <script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
 import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
 
-// Get database instance using your already initialized app
-const db = getDatabase();
+// 1. Initialize Firebase FIRST
+const firebaseConfig = {
+  apiKey: "AIzaSyC9dLDPLW557-dgR-wXcXavxdbZfomey0Y",
+  authDomain: "neville-nation-basketball.firebaseapp.com",
+  databaseURL: "https://neville-nation-basketball-default-rtdb.firebaseio.com",
+  projectId: "neville-nation-basketball",
+  storageBucket: "neville-nation-basketball.firebasestorage.app",
+  messagingSenderId: "720405881",
+  appId: "1:720405881:web:77c09c092c5902360f5ba8"
+};
 
-// 1. Listen for real-time changes under 'site_content' (Updates location and coaches)
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+// 2. Real-time changes under 'site_content'
 onValue(ref(db, 'site_content'), (snapshot) => {
   const data = snapshot.val();
   if (!data) return;
 
-  // Update Location Name & Address
   if (data.locationName) {
     const locTitle = document.getElementById('locationTitle');
     if (locTitle) locTitle.textContent = data.locationName;
@@ -1200,7 +1210,6 @@ onValue(ref(db, 'site_content'), (snapshot) => {
     if (datesEl) datesEl.textContent = data.campDates;
   }
 
-  // Update Coaches dynamically
   if (data.coaches && Array.isArray(data.coaches)) {
     data.coaches.forEach((coach, idx) => {
       const coachNum = idx + 1;
@@ -1215,7 +1224,7 @@ onValue(ref(db, 'site_content'), (snapshot) => {
   }
 });
 
-// 2. Check Capacity, Add Top Banner, and Blur/Lock Registration Buttons
+// 3. Check Capacity, Banner Injection & Button Lock
 async function checkCampCapacity() {
   try {
     const [capSnap, regSnap] = await Promise.all([
@@ -1227,24 +1236,19 @@ async function checkCampCapacity() {
     const regs = regSnap.exists() ? regSnap.val() : {};
     const currentCount = Object.keys(regs).length;
 
-    // If capacity is reached or exceeded
     if (currentCount >= maxCapacity) {
-      // A. Insert Top Banner Notice
       const topBanner = document.createElement('div');
       topBanner.className = "bg-brand-red text-white text-center py-3 px-4 font-bold text-sm uppercase tracking-wider sticky top-0 z-50 shadow-md";
       topBanner.textContent = "Registration full. We would love to see you next year!";
       document.body.prepend(topBanner);
 
-      // B. Blur and Disable All Registration Buttons
       const registerButtons = document.querySelectorAll('#heroRegisterBtn, #navRegisterBtn, #bannerRegisterBtn, .register-btn');
-      
       registerButtons.forEach(btn => {
         if (btn) {
           btn.disabled = true;
           btn.classList.add('opacity-50', 'blur-[0.5px]', 'cursor-not-allowed', 'pointer-events-none', 'bg-slate-400');
           btn.classList.remove('bg-brand-red', 'hover:bg-brand-redLight', 'bg-brand-navy');
           btn.textContent = 'Camp Full — Waitlist Only';
-          
           btn.onclick = function(e) {
             e.preventDefault();
             alert("We have reached full capacity for Neville Nation Basketball Camp! Registration is closed.");
@@ -1257,7 +1261,6 @@ async function checkCampCapacity() {
   }
 }
 
-// Run capacity check when the page loads
 checkCampCapacity();
 </script>
 </body>
