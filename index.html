@@ -488,15 +488,6 @@
                 <input type="radio" name="paymentMethod" value="Check" required class="text-blue-600" onchange="toggleCashNote(false)">
                 <span>Check (Payable to Noah Neville, mailed to 405 N Main Street, Mount Airy 21771)</span>
               </label>
-              <label class="flex items-center gap-2 cursor-pointer text-sm text-slate-700">
-                <input type="radio" name="paymentMethod" value="Cash" required class="text-blue-600" onchange="toggleCashNote(true)">
-                <span>Cash (Arrange with coaching staff)</span>
-              </label>
-            </div>
-            <div id="cashNoteContainer" class="hidden mt-3">
-              <label class="block text-xs font-bold text-slate-600 mb-1">Cash Payment Note / Arrangement Details</label>
-              <input type="text" id="cashNote" class="w-full p-2 border border-slate-300 rounded-lg text-xs bg-slate-50 focus:bg-white" placeholder="e.g. Will bring cash on first day of camp">
-            </div>
           </div>
 
           <button type="submit" class="w-full bg-brand-red hover:bg-brand-redLight text-white font-bold py-3.5 px-4 rounded-xl transition cursor-pointer shadow-md">
@@ -1143,27 +1134,33 @@
 function handleInitialRoute() {
   const params = new URLSearchParams(window.location.search);
 
-  // If there is an active ticket AND we haven't completed verification yet
-  if (params.has("ticket") && !window.verificationCompleted) {
+  // If there is a ticket in the URL, verification has successfully returned!
+  // Instead of showing Step 3, advance straight to Step 4 (Payment).
+  if (params.has("ticket")) {
     restorePendingRegistration();
+    
     document.getElementById("viewHome").classList.add("hidden");
     document.getElementById("viewRegister").classList.remove("hidden");
     document.getElementById("step1DetailsSection").classList.add("hidden");
     document.getElementById("step2WaiverSection").classList.add("hidden");
-    document.getElementById("step3AuthGate").classList.remove("hidden");
-    updateStepTracker(3);
+    document.getElementById("step3AuthGate").classList.add("hidden"); // Ensure auth gate stays hidden
 
-    if (!authScriptLoaded) {
-      loadAuthScript();
-      authScriptLoaded = true;
+    // Show Step 4 (Payment section)
+    const paymentSection = document.getElementById("step4PaymentSection") || document.getElementById("paymentView");
+    if (paymentSection) {
+      paymentSection.classList.remove("hidden");
+      if (typeof updateStepTracker === "function") {
+        updateStepTracker(4);
+      }
+    } else {
+      console.error("Payment section element not found in DOM.");
     }
+
+    // Clean the ticket parameter out of the URL so refreshing won't re-trigger this
+    window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
   } 
+  // Otherwise, normal routing
   else {
-    // Clean URL if ticket was processed
-    if (params.has("ticket")) {
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-    
     clearPendingRegistration();
     if (window.location.hash === "#register") {
       switchView("register");
@@ -1171,30 +1168,6 @@ function handleInitialRoute() {
       switchView("home");
     }
   }
-}
-
-// 2. When verification finishes successfully, call this function to move to Step 4 (Payment)
-function handleVerificationSuccess() {
-  window.verificationCompleted = true;
-
-  // Clean the ?ticket= from the browser URL bar so it doesn't loop on refresh
-  window.history.replaceState({}, document.title, window.location.pathname);
-
-  console.log("Verification successful! Moving to Payment (Step 4)...");
-
-  // Hide Step 3, Show Step 4 (Payment)
-  const step3 = document.getElementById("step3AuthGate");
-  const step4 = document.getElementById("step4PaymentSection") || document.getElementById("paymentView");
-
-  if (step3) step3.classList.add("hidden");
-  if (step4) {
-    step4.classList.remove("hidden");
-    updateStepTracker(4); // If you have a step tracker indicator
-  } else {
-    console.error("Payment section element not found in HTML!");
-  }
-
-  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
     if (document.readyState === "loading") {
       window.addEventListener("DOMContentLoaded", handleInitialRoute);
