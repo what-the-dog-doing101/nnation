@@ -387,7 +387,7 @@
       </section>
     </div>
 
-    <!-- ================= VIEW 2: 4-STEP REGISTRATION FLOW (Details -> Waiver -> Auth -> Payment) ================= -->
+    <!-- ================= VIEW 2: 4-STEP REGISTRATION FLOW ================= -->
     <div id="viewRegister" class="hidden py-8 sm:py-12 px-4 max-w-xl mx-auto">
       
       <!-- Step Progress Indicator -->
@@ -411,7 +411,7 @@
         <button onclick="switchView('home')" class="bg-brand-navy text-white font-bold px-6 py-3 rounded-xl transition">Return to Home</button>
       </div>
 
-      <!-- STEP 1: CAMPER DETAILS FORM (FIRST) -->
+      <!-- STEP 1: CAMPER DETAILS FORM -->
       <div id="step1DetailsSection" class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-lg mb-6">
         <div class="inline-block bg-brand-red/10 text-brand-red text-xs font-bold uppercase px-3 py-1 rounded-full mb-4">Step 1 of 4: Camper Details</div>
         <h2 class="text-2xl font-bold text-slate-900 mb-2">Camper &amp; Parent Details</h2>
@@ -537,16 +537,16 @@
         </form>
       </div>
 
-      <!-- STEP 3: OSS AUTH VERIFICATION GATE (PRODUCTION READY) -->
+      <!-- STEP 3: OSS AUTH VERIFICATION GATE -->
       <div style="background: #eff6ff; color: #183153; padding: 25px; border-radius: 16px; border: 1px solid #dce7f5; margin-bottom: 20px;" id="step3AuthGate" class="hidden">
-        <div class="inline-block bg-[#e5efff] text-[#2563eb] rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider mb-3">Step 3 of 4: Secure Verification</div>
+        <div class="inline-block bg-[#e5efff] text-[#2563eb] rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider mb-3">Step 3 of 4: Secure Email Verification</div>
         <h2 id="authTitle" style="color: #183153; font-size: 22px; font-weight: bold; margin-bottom: 8px;">Verify your email to complete registration</h2>
         <p id="authDesc" style="color: #62748a; font-size: 14px; line-height: 1.5; margin-bottom: 15px;">Complete the quick email verification check below to unlock payment.</p>
         <div id="authStatus" style="padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; color: #334155; word-break: break-word;">Initializing verification...</div>
         <button id="retryBtn" class="hidden bg-[#2563eb] text-white font-bold py-2.5 px-4 rounded-lg w-full mt-4 cursor-pointer">Try Again</button>
       </div>
 
-      <!-- STEP 4: PAYMENT PORTAL & SIMPLE CONFIRMATION MESSAGE -->
+      <!-- STEP 4: PAYMENT PORTAL & CONFIRMATION MESSAGE -->
       <div id="step4PaymentSection" class="hidden bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-lg space-y-6">
         <div>
           <div class="inline-block bg-sky-100 text-sky-800 text-xs font-bold uppercase px-3 py-1 rounded-full mb-4">Step 4 of 4: Secure Payment Portal</div>
@@ -632,7 +632,6 @@
   </script>
 
   <script>
-    // PRODUCTION MODE
     window.DEV_BYPASS_AUTH = false; 
 
     function generateRegistrationID() {
@@ -647,6 +646,7 @@
     var authScriptLoaded = false;
     var cachedFormData = null;
     var currentRegId = null;
+    var authFinished = false;
 
     function toggleCashNote(show) {
       const container = document.getElementById("cashNoteContainer");
@@ -700,9 +700,11 @@
       if (params.has("ticket") || window.location.hash === "#register") {
         switchView("register");
         if (params.has("ticket")) {
-          // Returning from verification gate
+          // Keep register view open and load payment portal directly when ticket param is returned
+          document.getElementById("step1DetailsSection").classList.add("hidden");
+          document.getElementById("step2WaiverSection").classList.add("hidden");
+          document.getElementById("step3AuthGate").classList.add("hidden");
           loadPaymentPortal();
-          window.history.replaceState({}, document.title, window.location.pathname + "#register");
         }
       } else {
         switchView("home");
@@ -710,13 +712,12 @@
     });
 
     window.AUTH_ENABLED = 1;
-    window.AUTH_APP_NAME = "Neville Nation Basketball";
+    window.AUTH_APP_NAME = "Neville Nation"; // Clean app name without redundant words
     window.AUTH_PRIMARY_COLOR = "#2563eb"; 
     window.AUTH_BG_COLOR = "#eff6ff";        
     window.AUTH_CARD_BG = "#ffffff";       
 
     var AUTH_SCRIPT_URL = "https://what-the-dog-doing101.github.io/ossauth2/ossauth2.js";
-    var authFinished = false;
 
     var detailsSection = document.getElementById("step1DetailsSection");
     var waiverSection = document.getElementById("step2WaiverSection");
@@ -867,19 +868,17 @@
                console.log("FAILED to send confirmation email...", error);
             });
 
-          const confirmationEmailPayload = {
-            to: parentEmailDisplay,
-            subject: "Neville Nation Basketball Camp — Registration Confirmation",
-            sentCount: 1,
-            lastSentTimestamp: Date.now(),
-            resendRequested: false
-          };
-
           if (currentRegId) {
             await update(ref(db, 'registrations/' + currentRegId), {
               paymentAttempted: true,
               status: "Verified & Payment Pending",
-              confirmationEmail: confirmationEmailPayload
+              confirmationEmail: {
+                to: parentEmailDisplay,
+                subject: "Neville Nation Basketball Camp — Registration Confirmation",
+                sentCount: 1,
+                lastSentTimestamp: Date.now(),
+                resendRequested: false
+              }
             });
 
             onValue(ref(db, 'registrations/' + currentRegId + '/confirmationEmail'), async (snap) => {
@@ -910,7 +909,6 @@
       document.getElementById("displayRegId").textContent = regIdDisplay;
       document.getElementById("displayTuition").textContent = tuitionAmount;
       document.getElementById("displayVenmoHandle").textContent = "@" + venmoHandle;
-      document.getElementById("displayAddress").textContent = campAddress;
       document.getElementById("displayCoachContact").textContent = coachContact;
 
       const payInstructions = document.getElementById("paymentInstructionsText");
@@ -931,6 +929,7 @@
         venmoBtn.textContent = "Pay $" + tuitionAmount + " via Venmo (@" + venmoHandle + ")";
       }
 
+      document.getElementById("viewRegister").classList.remove("hidden");
       document.getElementById("step4PaymentSection").classList.remove("hidden");
       document.getElementById("step4PaymentSection").scrollIntoView({ behavior: 'smooth' });
     }
