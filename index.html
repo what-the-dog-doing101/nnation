@@ -625,394 +625,386 @@
     initFirebaseSync();
   </script>
   <script>
-
-
-    function generateRegistrationID() {
-      const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-      let id = "NN-";
-      for (let i = 0; i < 8; i++) {
-        id += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      return id;
+  function generateRegistrationID() {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    let id = "NN-";
+    for (let i = 0; i < 8; i++) {
+      id += chars.charAt(Math.floor(Math.random() * chars.length));
     }
-
-    var authScriptLoaded = false;
-    var cachedFormData = null;
-    var currentRegId = null;
-    var authFinished = false;
-
-    function savePendingRegistration(regId, formData) {
-      try {
-        localStorage.setItem("nn_pending_reg_id", regId);
-        localStorage.setItem("nn_pending_form_data", JSON.stringify(formData));
-        sessionStorage.setItem("nn_pending_reg_id", regId);
-        sessionStorage.setItem("nn_pending_form_data", JSON.stringify(formData));
-        document.cookie = "nn_pending_reg_id=" + encodeURIComponent(regId) + "; path=/; max-age=86400; SameSite=Lax";
-      } catch (e) {
-        console.error("Storage save error:", e);
-      }
-    }
-
-    function restorePendingRegistration() {
-      try {
-        let id = localStorage.getItem("nn_pending_reg_id") || sessionStorage.getItem("nn_pending_reg_id");
-        if (!id) {
-          const match = document.cookie.match(/(?:^|;\s*)nn_pending_reg_id=([^;]*)/);
-          if (match) id = decodeURIComponent(match[1]);
-        }
-        if (id) currentRegId = id;
-
-        const raw = localStorage.getItem("nn_pending_form_data") || sessionStorage.getItem("nn_pending_form_data");
-        if (raw) {
-          cachedFormData = JSON.parse(raw);
-          if (!currentRegId && cachedFormData.registrationId) {
-            currentRegId = cachedFormData.registrationId;
-          }
-        }
-      } catch (e) {
-        console.error("Storage restore error:", e);
-      }
-    }
-
-    function clearPendingRegistration() {
-      try {
-        localStorage.removeItem("nn_pending_reg_id");
-        localStorage.removeItem("nn_pending_form_data");
-        sessionStorage.removeItem("nn_pending_reg_id");
-        sessionStorage.removeItem("nn_pending_form_data");
-        document.cookie = "nn_pending_reg_id=; path=/; max-age=0";
-      } catch (e) {}
-    }
-
-  // Safe placeholder for the removed cash note toggle
-function toggleCashNote() {
-  // Do nothing, element was removed from HTML
-}
-window.toggleCashNote = toggleCashNote;
-
-    function updateStepTracker(activeStep) {
-      for (let i = 1; i <= 4; i++) {
-        const badge = document.getElementById("badgeStep" + i);
-        if (badge) {
-          if (i === activeStep) {
-            badge.classList.add("text-brand-red");
-            badge.classList.remove("text-emerald-600");
-          } else if (i < activeStep) {
-            badge.classList.add("text-emerald-600");
-            badge.classList.remove("text-brand-red");
-          } else {
-            badge.classList.remove("text-brand-red", "text-emerald-600");
-          }
-        }
-      }
-    }
-
-    function switchView(viewName) {
-  const homeView = document.getElementById("viewHome");
-  const registerView = document.getElementById("viewRegister");
-
-  if (viewName === "register") {
-    if (homeView) homeView.classList.add("hidden");
-    if (registerView) registerView.classList.remove("hidden");
-
-    // Ensure Step 1 is unhidden so #register isn't a blank container
-    const step1 = document.getElementById("step1DetailsSection");
-    const step2 = document.getElementById("step2WaiverSection");
-    const step3 = document.getElementById("step3AuthGate");
-    const step4 = document.getElementById("step4PaymentSection") || document.getElementById("paymentView");
-
-    if (step1) step1.classList.remove("hidden");
-    if (step2) step2.classList.add("hidden");
-    if (step3) step3.classList.add("hidden");
-    if (step4) step4.classList.add("hidden");
-
-    if (typeof updateStepTracker === "function") {
-      updateStepTracker(1);
-    }
-
-    window.location.hash = "register";
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  } else {
-    if (registerView) registerView.classList.add("hidden");
-    if (homeView) homeView.classList.remove("hidden");
-
-    if (window.location.hash === "#register") {
-      window.history.replaceState({}, document.title, window.location.pathname);
-    }
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-}
-    window.AUTH_ENABLED = 1;
-    window.AUTH_APP_NAME = "Neville Nation";
-    window.AUTH_PRIMARY_COLOR = "#2563eb";
-    window.AUTH_BG_COLOR = "#eff6ff";
-    window.AUTH_CARD_BG = "#ffffff";
-
-    var AUTH_SCRIPT_URL = "https://what-the-dog-doing101.github.io/ossauth2/ossauth2.js";
-
-    var detailsSection = document.getElementById("step1DetailsSection");
-    var waiverSection = document.getElementById("step2WaiverSection");
-    var authGate = document.getElementById("step3AuthGate");
-    var authStatus = document.getElementById("authStatus");
-    var retryBtn = document.getElementById("retryBtn");
-
-    function setAuthState(title, desc, msg, showRetry) {
-      detailsSection.classList.add("hidden");
-      waiverSection.classList.add("hidden");
-      authGate.classList.remove("hidden");
-      const titleEl = document.getElementById("authTitle");
-      const descEl = document.getElementById("authDesc");
-      if (titleEl) titleEl.textContent = title;
-      if (descEl) descEl.textContent = desc;
-      authStatus.textContent = msg;
-      retryBtn.classList.toggle("hidden", !showRetry);
-    }
-
-    async function waitForDB(maxWaitMs = 3000) {
-      const start = Date.now();
-      while (!window.nevilleDB && Date.now() - start < maxWaitMs) {
-        await new Promise((r) => setTimeout(r, 100));
-      }
-      return window.nevilleDB;
-    }
-async function handleDetailsSubmit(event) {
-  if (event) event.preventDefault();
-
-  if (window.CAMP_SOLD_OUT) {
-    alert("Camp is currently sold out!");
-    return;
+    return id;
   }
 
-  const emailInput = document.getElementById("parentEmailInput");
-  const nameInput = document.getElementById("camperName");
-  const dobInput = document.getElementById("camperDOB");
+  var authScriptLoaded = false;
+  var cachedFormData = null;
+  var currentRegId = null;
+  var authFinished = false;
 
-  if (!emailInput || !nameInput || !dobInput) {
-    alert("Form fields are missing from the DOM.");
-    return;
-  }
-
-  const enteredEmail = emailInput.value.trim().toLowerCase();
-  const enteredCamperName = nameInput.value.trim().toLowerCase();
-  const enteredCamperDOB = dobInput.value.trim();
-
-  const dbHandle = typeof waitForDB === "function" ? await waitForDB() : null;
-  if (dbHandle) {
+  function savePendingRegistration(regId, formData) {
     try {
-      const { db, ref, get } = dbHandle;
-      const regsSnap = await get(ref(db, "registrations"));
-      if (regsSnap.exists()) {
-        const allRegs = Object.values(regsSnap.val());
-        const activeForEmail = allRegs.filter(
-          (r) =>
-            r &&
-            r.status !== "Archived" &&
-            (r.parentEmail || "").trim().toLowerCase() === enteredEmail
-        );
-
-        const duplicateCamper = activeForEmail.find(
-          (r) =>
-            (r.camperName || "").trim().toLowerCase() === enteredCamperName &&
-            (r.camperDOB || "").trim() === enteredCamperDOB
-        );
-
-        if (duplicateCamper) {
-          alert("This camper is already registered under this email.");
-          return;
-        }
-
-        if (activeForEmail.length >= 5) {
-          alert("This email has reached the max of 5 registrations.");
-          return;
-        }
-      }
-    } catch (err) {
-      console.error("Database check error:", err);
+      localStorage.setItem("nn_pending_reg_id", regId);
+      localStorage.setItem("nn_pending_form_data", JSON.stringify(formData));
+      sessionStorage.setItem("nn_pending_reg_id", regId);
+      sessionStorage.setItem("nn_pending_form_data", JSON.stringify(formData));
+      document.cookie = "nn_pending_reg_id=" + encodeURIComponent(regId) + "; path=/; max-age=86400; SameSite=Lax";
+    } catch (e) {
+      console.error("Storage save error:", e);
     }
   }
 
-  const selectedPayment = document.querySelector('input[name="paymentMethod"]:checked');
-  window.cachedFormData = {
-    camperName: nameInput.value.trim(),
-    camperDOB: dobInput.value,
-    camperGrade: document.getElementById("camperGrade")?.value || "",
-    parentName: document.getElementById("parentName")?.value.trim() || "",
-    parentAddress: document.getElementById("parentAddress")?.value.trim() || "",
-    parentPhone: document.getElementById("parentPhone")?.value.trim() || "",
-    parentEmail: enteredEmail,
-    shirtSize: document.getElementById("shirtSize")?.value || "",
-    medicalNotes: document.getElementById("medicalNotes")?.value.trim() || "",
-    paymentMethod: selectedPayment ? selectedPayment.value : "Venmo",
-    waiverAgreed: false,
-    status: "Pending Waiver",
-    timestamp: Date.now()
-  };
-
-  const detailsSection = document.getElementById("step1DetailsSection") || document.getElementById("detailsSection");
-  const waiverSection = document.getElementById("step2WaiverSection") || document.getElementById("waiverSection");
-
-  if (detailsSection) detailsSection.classList.add("hidden");
-  if (waiverSection) {
-    waiverSection.classList.remove("hidden");
-    waiverSection.scrollIntoView({ behavior: "smooth" });
-  }
-
-  if (typeof updateStepTracker === "function") {
-    updateStepTracker(2);
-  }
-  
-  const waiverNameDisplay = document.getElementById("waiverCamperNameDisplay");
-  if (waiverNameDisplay) {
-    waiverNameDisplay.textContent = window.cachedFormData.camperName || "Camper";
-  }
-}
-
-window.handleDetailsSubmit = handleDetailsSubmit;
-
-function initSubmitHook() {
-  const btn = document.querySelector('button[type="submit"]');
-  const form = document.getElementById("registrationForm") || (btn ? btn.closest('form') : null);
-
-  if (form) {
-    form.addEventListener("submit", handleDetailsSubmit);
-  } else if (btn) {
-    btn.addEventListener("click", handleDetailsSubmit);
-  }
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initSubmitHook);
-} else {
-  initSubmitHook();
-}
-    // STEP 2: Waiver Submit -> Save to Firebase & Storage -> Move to Step 3 Auth Gate
-    async function handleWaiverSubmit(event) {
-      event.preventDefault();
-      var waiverAgreed = document.getElementById("waiverAgree").checked;
-      if (!waiverAgreed) {
-        alert("You must agree to the liability release and concussion protocol to proceed.");
-        return;
+  function restorePendingRegistration() {
+    try {
+      let id = localStorage.getItem("nn_pending_reg_id") || sessionStorage.getItem("nn_pending_reg_id");
+      if (!id) {
+        const match = document.cookie.match(/(?:^|;\s*)nn_pending_reg_id=([^;]*)/);
+        if (match) id = decodeURIComponent(match[1]);
       }
+      if (id) currentRegId = id;
 
-      const uniqueRegId = generateRegistrationID();
-      cachedFormData.registrationId = uniqueRegId;
-      cachedFormData.waiverAgreed = true;
-      cachedFormData.waiverTimestamp = Date.now();
-      cachedFormData.status = "Pending Verification";
-      currentRegId = uniqueRegId;
+      const raw = localStorage.getItem("nn_pending_form_data") || sessionStorage.getItem("nn_pending_form_data");
+      if (raw) {
+        cachedFormData = window.cachedFormData = JSON.parse(raw);
+        if (!currentRegId && cachedFormData.registrationId) {
+          currentRegId = cachedFormData.registrationId;
+        }
+      }
+    } catch (e) {
+      console.error("Storage restore error:", e);
+    }
+  }
 
-      savePendingRegistration(uniqueRegId, cachedFormData);
+  function clearPendingRegistration() {
+    try {
+      localStorage.removeItem("nn_pending_reg_id");
+      localStorage.removeItem("nn_pending_form_data");
+      sessionStorage.removeItem("nn_pending_reg_id");
+      sessionStorage.removeItem("nn_pending_form_data");
+      document.cookie = "nn_pending_reg_id=; path=/; max-age=0";
+    } catch (e) {}
+  }
 
-      const dbHandle = await waitForDB();
+  function toggleCashNote() {}
+  window.toggleCashNote = toggleCashNote;
+
+  function updateStepTracker(activeStep) {
+    for (let i = 1; i <= 4; i++) {
+      const badge = document.getElementById("badgeStep" + i);
+      if (badge) {
+        if (i === activeStep) {
+          badge.classList.add("text-brand-red");
+          badge.classList.remove("text-emerald-600");
+        } else if (i < activeStep) {
+          badge.classList.add("text-emerald-600");
+          badge.classList.remove("text-brand-red");
+        } else {
+          badge.classList.remove("text-brand-red", "text-emerald-600");
+        }
+      }
+    }
+  }
+
+  function switchView(viewName) {
+    const homeView = document.getElementById("viewHome");
+    const registerView = document.getElementById("viewRegister");
+
+    if (viewName === "register") {
+      if (homeView) homeView.classList.add("hidden");
+      if (registerView) registerView.classList.remove("hidden");
+
+      const step1 = document.getElementById("step1DetailsSection");
+      const step2 = document.getElementById("step2WaiverSection");
+      const step3 = document.getElementById("step3AuthGate");
+      const step4 = document.getElementById("step4PaymentSection") || document.getElementById("paymentView");
+
+      if (step1) step1.classList.remove("hidden");
+      if (step2) step2.classList.add("hidden");
+      if (step3) step3.classList.add("hidden");
+      if (step4) step4.classList.add("hidden");
+
+      updateStepTracker(1);
+
+      window.location.hash = "register";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      if (registerView) registerView.classList.add("hidden");
+      if (homeView) homeView.classList.remove("hidden");
+
+      if (window.location.hash === "#register") {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  window.AUTH_ENABLED = 1;
+  window.AUTH_APP_NAME = "Neville Nation";
+  window.AUTH_PRIMARY_COLOR = "#2563eb";
+  window.AUTH_BG_COLOR = "#eff6ff";
+  window.AUTH_CARD_BG = "#ffffff";
+
+  var AUTH_SCRIPT_URL = "https://what-the-dog-doing101.github.io/ossauth2/ossauth2.js";
+
+  var detailsSection = document.getElementById("step1DetailsSection");
+  var waiverSection = document.getElementById("step2WaiverSection");
+  var authGate = document.getElementById("step3AuthGate");
+  var authStatus = document.getElementById("authStatus");
+  var retryBtn = document.getElementById("retryBtn");
+
+  function setAuthState(title, desc, msg, showRetry) {
+    if (detailsSection) detailsSection.classList.add("hidden");
+    if (waiverSection) waiverSection.classList.add("hidden");
+    if (authGate) authGate.classList.remove("hidden");
+    const titleEl = document.getElementById("authTitle");
+    const descEl = document.getElementById("authDesc");
+    if (titleEl) titleEl.textContent = title;
+    if (descEl) descEl.textContent = desc;
+    if (authStatus) authStatus.textContent = msg;
+    if (retryBtn) retryBtn.classList.toggle("hidden", !showRetry);
+  }
+
+  async function waitForDB(maxWaitMs = 3000) {
+    const start = Date.now();
+    while (!window.nevilleDB && Date.now() - start < maxWaitMs) {
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    return window.nevilleDB;
+  }
+
+  // STEP 1: Camper Details Submit -> Validate & Move to Step 2 Waiver
+  async function handleDetailsSubmit(event) {
+    if (event) event.preventDefault();
+
+    if (window.CAMP_SOLD_OUT) {
+      alert("Camp is currently sold out!");
+      return;
+    }
+
+    const emailInput = document.getElementById("parentEmailInput");
+    const nameInput = document.getElementById("camperName");
+    const dobInput = document.getElementById("camperDOB");
+
+    if (!emailInput || !nameInput || !dobInput) {
+      alert("Form fields are missing from the DOM.");
+      return;
+    }
+
+    const enteredEmail = emailInput.value.trim().toLowerCase();
+    const enteredCamperName = nameInput.value.trim().toLowerCase();
+    const enteredCamperDOB = dobInput.value.trim();
+
+    const dbHandle = await waitForDB();
+    if (dbHandle) {
       try {
-        if (dbHandle) {
-          const { db, ref, set } = dbHandle;
-          await set(ref(db, "registrations/" + uniqueRegId), cachedFormData);
+        const { db, ref, get } = dbHandle;
+        const regsSnap = await get(ref(db, "registrations"));
+        if (regsSnap.exists()) {
+          const allRegs = Object.values(regsSnap.val());
+          const activeForEmail = allRegs.filter(
+            (r) =>
+              r &&
+              r.status !== "Archived" &&
+              (r.parentEmail || "").trim().toLowerCase() === enteredEmail
+          );
+
+          const duplicateCamper = activeForEmail.find(
+            (r) =>
+              (r.camperName || "").trim().toLowerCase() === enteredCamperName &&
+              (r.camperDOB || "").trim() === enteredCamperDOB
+          );
+
+          if (duplicateCamper) {
+            alert("This camper is already registered under this email.");
+            return;
+          }
+
+          if (activeForEmail.length >= 5) {
+            alert("This email has reached the max of 5 registrations.");
+            return;
+          }
         }
       } catch (err) {
-        console.error("Database save error:", err);
+        console.error("Database check error:", err);
       }
-
-      waiverSection.classList.add("hidden");
-      authGate.classList.remove("hidden");
-      updateStepTracker(3);
-
-      if (!authScriptLoaded) {
-        loadAuthScript();
-        authScriptLoaded = true;
-      }
-
-      authGate.scrollIntoView({ behavior: "smooth" });
     }
 
-    // STEP 4: LOAD PAYMENT PORTAL & EMAILJS CONFIRMATION
-    async function loadPaymentPortal(authDetails) {
-      authFinished = true;
+    const selectedPayment = document.querySelector('input[name="paymentMethod"]:checked');
+    cachedFormData = window.cachedFormData = {
+      camperName: nameInput.value.trim(),
+      camperDOB: dobInput.value,
+      camperGrade: document.getElementById("camperGrade")?.value || "",
+      parentName: document.getElementById("parentName")?.value.trim() || "",
+      parentAddress: document.getElementById("parentAddress")?.value.trim() || "",
+      parentPhone: document.getElementById("parentPhone")?.value.trim() || "",
+      parentEmail: enteredEmail,
+      shirtSize: document.getElementById("shirtSize")?.value || "",
+      medicalNotes: document.getElementById("medicalNotes")?.value.trim() || "",
+      paymentMethod: selectedPayment ? selectedPayment.value : "Venmo",
+      waiverAgreed: false,
+      status: "Pending Waiver",
+      timestamp: Date.now()
+    };
+
+    const step1 = document.getElementById("step1DetailsSection") || document.getElementById("detailsSection");
+    const step2 = document.getElementById("step2WaiverSection") || document.getElementById("waiverSection");
+
+    if (step1) step1.classList.add("hidden");
+    if (step2) {
+      step2.classList.remove("hidden");
+      step2.scrollIntoView({ behavior: "smooth" });
+    }
+
+    updateStepTracker(2);
+
+    const waiverNameDisplay = document.getElementById("waiverCamperNameDisplay");
+    if (waiverNameDisplay) {
+      waiverNameDisplay.textContent = cachedFormData.camperName || "Camper";
+    }
+  }
+  window.handleDetailsSubmit = handleDetailsSubmit;
+
+  // STEP 2: Waiver Submit -> Save to Firebase & Storage -> Move to Step 3 Auth Gate
+  async function handleWaiverSubmit(event) {
+    if (event) event.preventDefault();
+
+    var waiverCheckbox = document.getElementById("waiverAgree");
+    if (!waiverCheckbox || !waiverCheckbox.checked) {
+      alert("You must agree to the liability release and concussion protocol to proceed.");
+      return;
+    }
+
+    if (!cachedFormData) {
       restorePendingRegistration();
+    }
+    if (!cachedFormData) {
+      alert("Session expired. Please re-enter camper details in Step 1.");
+      switchView("register");
+      return;
+    }
 
-      document.getElementById("viewHome").classList.add("hidden");
-      document.getElementById("viewRegister").classList.remove("hidden");
-      detailsSection.classList.add("hidden");
-      waiverSection.classList.add("hidden");
-      authGate.classList.add("hidden");
-      updateStepTracker(4);
+    const uniqueRegId = generateRegistrationID();
+    cachedFormData.registrationId = uniqueRegId;
+    cachedFormData.waiverAgreed = true;
+    cachedFormData.waiverTimestamp = Date.now();
+    cachedFormData.status = "Pending Verification";
+    window.cachedFormData = cachedFormData;
+    currentRegId = uniqueRegId;
 
-      if (window.location.search.includes("ticket=") || window.location.search.includes("ossauth")) {
-        const cleanUrl = window.location.origin + window.location.pathname;
-        window.history.replaceState({}, document.title, cleanUrl);
+    savePendingRegistration(uniqueRegId, cachedFormData);
+
+    const dbHandle = await waitForDB();
+    try {
+      if (dbHandle) {
+        const { db, ref, set } = dbHandle;
+        await set(ref(db, "registrations/" + uniqueRegId), cachedFormData);
       }
+    } catch (err) {
+      console.error("Database save error:", err);
+    }
 
-      let venmoHandle = "Noah-Neville";
-      let tuitionAmount = "315.00";
-      let coachContact = "nrnevil@carrollk12.org · (555) 123-4567";
-      let campAddress = "405 N Main Street, Mount Airy 21771";
-      let locName = "Parr's Ridge Elementary";
-      let locAddr = "202 Watersville Road, Mount Airy, MD 21771";
+    const step2 = document.getElementById("step2WaiverSection");
+    const step3 = document.getElementById("step3AuthGate");
+    if (step2) step2.classList.add("hidden");
+    if (step3) {
+      step3.classList.remove("hidden");
+      step3.scrollIntoView({ behavior: "smooth" });
+    }
+    updateStepTracker(3);
 
-      const dbHandle = await waitForDB();
+    if (!authScriptLoaded) {
+      loadAuthScript();
+      authScriptLoaded = true;
+    }
+  }
+  window.handleWaiverSubmit = handleWaiverSubmit;
 
-      try {
-        if (dbHandle) {
-          const { db, ref, get, update, onValue } = dbHandle;
+  // STEP 4: LOAD PAYMENT PORTAL & EMAILJS CONFIRMATION
+  async function loadPaymentPortal(authDetails) {
+    authFinished = true;
+    restorePendingRegistration();
 
-          if (currentRegId && !cachedFormData) {
-            const regSnap = await get(ref(db, "registrations/" + currentRegId));
-            if (regSnap.exists()) {
-              cachedFormData = regSnap.val();
+    document.getElementById("viewHome").classList.add("hidden");
+    document.getElementById("viewRegister").classList.remove("hidden");
+    if (detailsSection) detailsSection.classList.add("hidden");
+    if (waiverSection) waiverSection.classList.add("hidden");
+    if (authGate) authGate.classList.add("hidden");
+    updateStepTracker(4);
+
+    if (window.location.search.includes("ticket=") || window.location.search.includes("ossauth")) {
+      const cleanUrl = window.location.origin + window.location.pathname;
+      window.history.replaceState({}, document.title, cleanUrl);
+    }
+
+    let venmoHandle = "Noah-Neville";
+    let tuitionAmount = "315.00";
+    let coachContact = "nrnevil@carrollk12.org · (555) 123-4567";
+    let campAddress = "405 N Main Street, Mount Airy 21771";
+    let locName = "Parr's Ridge Elementary";
+    let locAddr = "202 Watersville Road, Mount Airy, MD 21771";
+
+    const dbHandle = await waitForDB();
+
+    try {
+      if (dbHandle) {
+        const { db, ref, get, update, onValue } = dbHandle;
+
+        if (currentRegId && !cachedFormData) {
+          const regSnap = await get(ref(db, "registrations/" + currentRegId));
+          if (regSnap.exists()) {
+            cachedFormData = regSnap.val();
+          }
+        }
+
+        if (!currentRegId && !cachedFormData) {
+          const allRegsSnap = await get(ref(db, "registrations"));
+          if (allRegsSnap.exists()) {
+            const verifiedEmail = authDetails && authDetails.email ? authDetails.email.toLowerCase().trim() : null;
+            const entries = Object.values(allRegsSnap.val()).filter((r) => r && r.status === "Pending Verification");
+            entries.sort((a, b) => (b.waiverTimestamp || b.timestamp || 0) - (a.waiverTimestamp || a.timestamp || 0));
+            const match = verifiedEmail
+              ? entries.find((r) => (r.parentEmail || "").toLowerCase().trim() === verifiedEmail) || entries[0]
+              : entries[0];
+            if (match) {
+              cachedFormData = match;
+              currentRegId = match.registrationId;
             }
           }
+        }
 
-          if (!currentRegId && !cachedFormData) {
-            const allRegsSnap = await get(ref(db, "registrations"));
-            if (allRegsSnap.exists()) {
-              const verifiedEmail = authDetails && authDetails.email ? authDetails.email.toLowerCase().trim() : null;
-              const entries = Object.values(allRegsSnap.val()).filter((r) => r && r.status === "Pending Verification");
-              entries.sort((a, b) => (b.waiverTimestamp || b.timestamp || 0) - (a.waiverTimestamp || a.timestamp || 0));
-              const match = verifiedEmail
-                ? entries.find((r) => (r.parentEmail || "").toLowerCase().trim() === verifiedEmail) || entries[0]
-                : entries[0];
-              if (match) {
-                cachedFormData = match;
-                currentRegId = match.registrationId;
-              }
-            }
-          }
+        const settingsSnap = await get(ref(db, "settings"));
+        if (settingsSnap.exists()) {
+          const val = settingsSnap.val();
+          if (val.venmoHandle) venmoHandle = val.venmoHandle;
+          if (val.tuition) tuitionAmount = val.tuition;
+          if (val.coachContact) coachContact = val.coachContact;
+          if (val.address) campAddress = val.address;
+        }
 
-          const settingsSnap = await get(ref(db, "settings"));
-          if (settingsSnap.exists()) {
-            const val = settingsSnap.val();
-            if (val.venmoHandle) venmoHandle = val.venmoHandle;
-            if (val.tuition) tuitionAmount = val.tuition;
-            if (val.coachContact) coachContact = val.coachContact;
-            if (val.address) campAddress = val.address;
-          }
+        const camperNameDisplay = cachedFormData ? cachedFormData.camperName : "Camper";
+        const camperGradeDisplay = cachedFormData ? cachedFormData.camperGrade : "";
+        const parentNameDisplay = cachedFormData ? cachedFormData.parentName : "Parent";
+        const parentEmailDisplay = cachedFormData ? cachedFormData.parentEmail : "parent@example.com";
+        const regIdDisplay = (cachedFormData && cachedFormData.registrationId) || currentRegId || "NN-00000000";
 
-          const camperNameDisplay = cachedFormData ? cachedFormData.camperName : "Camper";
-          const camperGradeDisplay = cachedFormData ? cachedFormData.camperGrade : "";
-          const parentNameDisplay = cachedFormData ? cachedFormData.parentName : "Parent";
-          const parentEmailDisplay = cachedFormData ? cachedFormData.parentEmail : "parent@example.com";
-          const regIdDisplay = (cachedFormData && cachedFormData.registrationId) || currentRegId || "NN-00000000";
+        document.getElementById("confirmationEmailNotice").textContent =
+          "Confirmation email sent to " + parentEmailDisplay + ".";
 
-          document.getElementById("confirmationEmailNotice").textContent =
-            "Confirmation email sent to " + parentEmailDisplay + ".";
+        const templateParams = {
+          to_email: parentEmailDisplay,
+          subject: "Neville Nation Basketball Camp — Registration Confirmation",
+          camper_name: camperNameDisplay,
+          camper_grade: camperGradeDisplay,
+          parent_name: parentNameDisplay,
+          registration_id: regIdDisplay,
+          tuition_amount: tuitionAmount,
+          venmo_handle: venmoHandle,
+          camp_address: campAddress,
+          location_name: locName,
+          location_address: locAddr,
+          coach_contact: coachContact,
+          payment_method: cachedFormData ? cachedFormData.paymentMethod : "Venmo",
+          cash_note: cachedFormData ? (cachedFormData.cashNote || "None") : "None"
+        };
 
-          const templateParams = {
-            to_email: parentEmailDisplay,
-            subject: "Neville Nation Basketball Camp — Registration Confirmation",
-            camper_name: camperNameDisplay,
-            camper_grade: camperGradeDisplay,
-            parent_name: parentNameDisplay,
-            registration_id: regIdDisplay,
-            tuition_amount: tuitionAmount,
-            venmo_handle: venmoHandle,
-            camp_address: campAddress,
-            location_name: locName,
-            location_address: locAddr,
-            coach_contact: coachContact,
-            payment_method: cachedFormData ? cachedFormData.paymentMethod : "Venmo",
-            cash_note: cachedFormData ? (cachedFormData.cashNote || "None") : "None"
-          };
-
+        if (typeof emailjs !== "undefined") {
           emailjs.send("service_ds00gum", "template_d9nww2j", templateParams).then(
             function (response) {
               console.log("SUCCESS! Confirmation email sent.", response.status, response.text);
@@ -1021,373 +1013,5 @@ if (document.readyState === "loading") {
               console.log("FAILED to send confirmation email...", error);
             }
           );
-
-          if (currentRegId) {
-            await update(ref(db, "registrations/" + currentRegId), {
-              paymentAttempted: true,
-              status: "Verified & Payment Pending",
-              confirmationEmail: {
-                to: parentEmailDisplay,
-                subject: "Neville Nation Basketball Camp — Registration Confirmation",
-                sentCount: 1,
-                lastSentTimestamp: Date.now(),
-                resendRequested: false
-              }
-            });
-
-            onValue(ref(db, "registrations/" + currentRegId + "/confirmationEmail"), async (snap) => {
-              if (snap.exists()) {
-                const emailData = snap.val();
-                if (emailData.resendRequested === true) {
-                  const newCount = (emailData.sentCount || 1) + 1;
-                  emailjs.send("service_ds00gum", "template_d9nww2j", templateParams);
-                  await update(ref(db, "registrations/" + currentRegId + "/confirmationEmail"), {
-                    resendRequested: false,
-                    sentCount: newCount,
-                    lastSentTimestamp: Date.now()
-                  });
-                  document.getElementById("confirmationEmailNotice").textContent =
-                    "Confirmation email sent to " + parentEmailDisplay + " (Resent by coach " + newCount + "x).";
-                }
-              }
-            });
-          }
-        }
-      } catch (err) {
-        console.error("Failed to load Firebase settings or dispatch email:", err);
-      }
-
-      var camperNameDisplay = cachedFormData ? cachedFormData.camperName : "Camper";
-      var regIdDisplay = (cachedFormData && cachedFormData.registrationId) || currentRegId || "NN-00000000";
-      var payMethod = cachedFormData ? cachedFormData.paymentMethod : "Venmo";
-
-      document.getElementById("displayRegId").textContent = regIdDisplay;
-      document.getElementById("displayTuition").textContent = tuitionAmount;
-      document.getElementById("displayVenmoHandle").textContent = "@" + venmoHandle;
-      document.getElementById("displayCoachContact").textContent = coachContact;
-
-      const payInstructions = document.getElementById("paymentInstructionsText");
-      const venmoBtn = document.getElementById("venmoPayButton");
-
-      if (payMethod === "Cash") {
-        payInstructions.innerHTML = `<strong>Payment Instructions:</strong> You selected <strong>Cash Payment</strong>. Please coordinate with Coach Noah Neville to complete your cash tuition. (Tracking ID: ${regIdDisplay})`;
-        venmoBtn.classList.add("hidden");
-      } else if (payMethod === "Check") {
-        payInstructions.innerHTML = `<strong>Payment Instructions:</strong> Mail a check payable to <strong>Noah Neville</strong> to <strong>405 N Main Street, Mount Airy 21771</strong>. Please write Tracking ID <strong>${regIdDisplay}</strong> on the memo line.`;
-        venmoBtn.classList.add("hidden");
-      } else {
-        payInstructions.innerHTML = `<strong>Payment Instructions:</strong> Complete tuition via Venmo below (<span id="displayVenmoHandle">@${venmoHandle}</span>) or mail check.`;
-        venmoBtn.classList.remove("hidden");
-        var venmoNote = encodeURIComponent("Neville Nation Basketball - " + camperNameDisplay + " | ID: " + regIdDisplay);
-        var venmoUrl = "https://account.venmo.com/pay?audience=private&amount=" + tuitionAmount + "&note=" + venmoNote + "&recipients=" + venmoHandle;
-        venmoBtn.href = venmoUrl;
-        venmoBtn.textContent = "Pay $" + tuitionAmount + " via Venmo (@" + venmoHandle + ")";
-      }
-
-      clearPendingRegistration();
-
-      document.getElementById("viewRegister").classList.remove("hidden");
-      document.getElementById("step4PaymentSection").classList.remove("hidden");
-      document.getElementById("step4PaymentSection").scrollIntoView({ behavior: "smooth" });
-    }
-
-    window.AUTH_APPROVED = function (details) {
-      loadPaymentPortal(details);
-    };
-
-    window.AUTH_PENDING = function (details) {
-      if (authFinished) return;
-      setAuthState(
-        "Check your email & complete security check",
-        "Follow the email prompt and Turnstile check to complete verification.",
-        "Waiting for verification ticket approval...",
-        false
-      );
-    };
-
-    window.AUTH_NOT_APPROVED = function (details) {
-      if (authFinished) return;
-      setAuthState(
-        "Verification failed",
-        "We couldn't verify your session. Please try again.",
-        "Authentication rejected or ticket unreadable.",
-        true
-      );
-    };
-
-    window.AUTH_EXPIRED = function (details) {
-      if (authFinished) return;
-      setAuthState(
-        "Verification session expired",
-        "Your authentication ticket has expired.",
-        "Click below to start a new verification.",
-        true
-      );
-    };
-
-    window.AUTH_DISABLED = function (details) {
-      authFinished = false;
-      setAuthState(
-        "Registration verification is currently disabled",
-        "Access is locked until verification is enabled.",
-        "Authentication is OFF.",
-        false
-      );
-    };
-
-    if (retryBtn) {
-      retryBtn.addEventListener("click", function () {
-        var url = new URL(window.location.href);
-        url.searchParams.delete("ticket");
-        window.location.assign(url.href);
-      });
-    }
-
-   function loadAuthScript() {
-  if (Number(window.AUTH_ENABLED) === 0) {
-    window.AUTH_DISABLED();
-    return;
-  }
-  // Prevent injecting the script multiple times
-  if (document.getElementById("ossAuthScript")) return;
-
-  var authScript = document.createElement("script");
-  authScript.id = "ossAuthScript";
-  authScript.src = AUTH_SCRIPT_URL;
-  authScript.type = "module"; // <--- ADD THIS LINE BACK TO SUPPORT IMPORTS
-  
-  authScript.onerror = function () {
-    setAuthState(
-      "Could not load verification",
-      "Please refresh the page or check your connection.",
-      "The OSS Auth JavaScript file could not be loaded.",
-      true
-    );
-  };
-  document.head.appendChild(authScript);
-}
-
-    restorePendingRegistration();
-
-  // 1. Update handleInitialRoute so it doesn't trap users in Step 3 if they already finished verification
-function handleInitialRoute() {
-  const params = new URLSearchParams(window.location.search);
-
-  // If there is a ticket in the URL, verification has successfully returned!
-  // Instead of showing Step 3, advance straight to Step 4 (Payment).
-  if (params.has("ticket")) {
-    restorePendingRegistration();
-    
-    document.getElementById("viewHome").classList.add("hidden");
-    document.getElementById("viewRegister").classList.remove("hidden");
-    document.getElementById("step1DetailsSection").classList.add("hidden");
-    document.getElementById("step2WaiverSection").classList.add("hidden");
-    document.getElementById("step3AuthGate").classList.add("hidden"); // Ensure auth gate stays hidden
-
-    // Show Step 4 (Payment section)
-    const paymentSection = document.getElementById("step4PaymentSection") || document.getElementById("paymentView");
-    if (paymentSection) {
-      paymentSection.classList.remove("hidden");
-      if (typeof updateStepTracker === "function") {
-        updateStepTracker(4);
-      }
-    } else {
-      console.error("Payment section element not found in DOM.");
-    }
-
-    // Clean the ticket parameter out of the URL so refreshing won't re-trigger this
-    window.history.replaceState({}, document.title, window.location.pathname + window.location.hash);
-  } 
-  // Otherwise, normal routing
-  else {
-    clearPendingRegistration();
-    if (window.location.hash === "#register") {
-      switchView("register");
-    } else {
-      switchView("home");
-    }
-  }
-}
-    if (document.readyState === "loading") {
-      window.addEventListener("DOMContentLoaded", handleInitialRoute);
-    } else {
-      handleInitialRoute();
-    }
-  
-  </script>
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-app.js";
-import { getDatabase, ref, onValue, get } from "https://www.gstatic.com/firebasejs/9.22.0/firebase-database.js";
-
-// 1. Initialize Firebase FIRST
-const firebaseConfig = {
-  apiKey: "AIzaSyC9dLDPLW557-dgR-wXcXavxdbZfomey0Y",
-  authDomain: "neville-nation-basketball.firebaseapp.com",
-  databaseURL: "https://neville-nation-basketball-default-rtdb.firebaseio.com",
-  projectId: "neville-nation-basketball",
-  storageBucket: "neville-nation-basketball.firebasestorage.app",
-  messagingSenderId: "720405881",
-  appId: "1:720405881:web:77c09c092c5902360f5ba8"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
-
-// 2. SAFETY FIRST: Set all registration elements to "Camp Full" and hide sensitive info BY DEFAULT
-function applyDefaultFullState() {
-  // Hide sensitive location/pricing info immediately on load
-  const sensitiveElements = document.querySelectorAll('#locationTitle, #locationAddress, #campDatesDisplay, .camp-pricing-info, .sensitive-camp-info');
-  sensitiveElements.forEach(el => {
-    if (el) el.classList.add('hidden');
-  });
-
-  // Lock ONLY registration buttons initially
-  const allRegisterElements = document.querySelectorAll(
-    'a[href*="register"], a[href="#register"], button[onclick*="register"], .register-btn, #heroRegisterBtn, #navRegisterBtn, #bannerRegisterBtn, #bottomRegisterBtn, button[onclick*="switchView"]'
-  );
-
-  allRegisterElements.forEach(el => {
-    if (!el) return; // Skip if element is null/undefined
-
-    el.setAttribute('disabled', 'true');
-    el.style.pointerEvents = 'none';
-    el.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none', 'bg-slate-400');
-    el.classList.remove('bg-brand-red', 'hover:bg-brand-redLight');
-    
-    const span = el.querySelector('span');
-    if (span) {
-      span.textContent = 'Camp Full';
-    } else if (!el.querySelector('svg')) {
-      el.textContent = 'Camp Full';
-    }
-  });
-}
-// Run default lock immediately before waiting for network
-applyDefaultFullState();
-
-// 3. Real-time listener for site content & coaches (Only reveals info if spots are open)
-onValue(ref(db, 'site_content'), (snapshot) => {
-  const data = snapshot.val();
-  if (!data) return;
-
-  if (data.locationName) {
-    const locTitle = document.getElementById('locationTitle');
-    if (locTitle) locTitle.textContent = data.locationName;
-  }
-  if (data.locationAddress) {
-    const locAddr = document.getElementById('locationAddress');
-    if (locAddr) locAddr.textContent = data.locationAddress;
-  }
-  if (data.campDates) {
-    const datesEl = document.getElementById('campDatesDisplay');
-    if (datesEl) datesEl.textContent = data.campDates;
-  }
-
-  if (data.coaches && Array.isArray(data.coaches)) {
-    data.coaches.forEach((coach, idx) => {
-      const coachNum = idx + 1;
-      const nameEl = document.getElementById(`coach${coachNum}Name`);
-      const subEl = document.getElementById(`coach${coachNum}Sub`);
-      const descEl = document.getElementById(`coach${coachNum}Desc`);
-
-      if (nameEl && coach.name) nameEl.textContent = coach.name;
-      if (subEl && coach.sub) subEl.textContent = coach.sub;
-      if (descEl && coach.desc) descEl.textContent = coach.desc;
-    });
-  }
-});
-
-// 4. Verify actual capacity: If under limit, unlock normal functionality and reveal info
-// --- CAPACITY & STATUS VERIFICATION ---
-  async function checkCampCapacity() {
-  try {
-    const [capSnap, regSnap] = await Promise.all([
-      get(ref(db, 'site_content/maxCapacity')),
-      get(ref(db, 'registrations'))
-    ]);
-
-    // Safely parse maxCapacity: if it's missing, null, 0, or NaN, default to 72
-    let maxCapacity = parseInt(capSnap.val(), 10);
-    if (!maxCapacity || isNaN(maxCapacity) || maxCapacity <= 0) {
-      maxCapacity = 72;
-    }
-
-    const regs = regSnap.exists() && regSnap.val() !== null ? regSnap.val() : {};
-    const currentCount = Object.keys(regs).length;
-
-    console.log(`CHECKING CAPACITY -> Current Campers: ${currentCount} / Max Capacity: ${maxCapacity}`);
-
-    const fullBanner = document.getElementById('fullCampBanner');
-    const registerButtons = document.querySelectorAll('a[href*="register"], a[href="#register"], button[onclick*="register"], .register-btn, #heroRegisterBtn, #navRegisterBtn, #bannerRegisterBtn, #bottomRegisterBtn, button[onclick*="switchView"]');
-
-    // If spots ARE available
-    if (currentCount < maxCapacity) {
-      console.log("Spots available! Unlocking buttons and hiding full banner.");
-      
-      if (fullBanner) {
-        fullBanner.remove();
-      }
-
-      // Reveal sensitive info
-      const sensitiveElements = document.querySelectorAll('#locationTitle, #locationAddress, #campDatesDisplay, .camp-pricing-info, .sensitive-camp-info');
-      sensitiveElements.forEach(el => {
-        if (el) el.classList.remove('hidden');
-      });
-
-      // Unlock buttons
-      registerButtons.forEach(btn => {
-        btn.removeAttribute('disabled');
-        btn.style.pointerEvents = 'auto';
-        btn.classList.remove('opacity-50', 'blur-[0.5px]', 'cursor-not-allowed', 'pointer-events-none', 'bg-slate-400');
-        btn.classList.add('bg-brand-red', 'hover:bg-brand-redLight');
-        
-        const span = btn.querySelector('span');
-        if (span) {
-          span.textContent = 'Register Camper';
-        } else if (btn.tagName === 'BUTTON' && !btn.querySelector('svg')) {
-          btn.textContent = 'Register Camper';
-        }
-
-        btn.onclick = function(e) {
-          e.preventDefault();
-          if (typeof switchView === 'function') {
-            switchView('register');
-          } else {
-            window.location.hash = 'register';
-          }
-        };
-      });
-    } else {
-      console.log("Camp is FULL!");
-      
-      if (!fullBanner) {
-        const topBanner = document.createElement('div');
-        topBanner.id = 'fullCampBanner';
-        topBanner.className = "bg-brand-red text-white text-center py-3 px-4 font-bold text-xs sm:text-sm uppercase tracking-wider sticky top-0 z-50 shadow-md";
-        topBanner.textContent = "Registration is currently full as we have reached our maximum camper capacity. Thank you for your support, and we would love to see you next year!";
-        document.body.prepend(topBanner);
-      }
-
-      registerButtons.forEach(btn => {
-        btn.setAttribute('disabled', 'true');
-        btn.style.pointerEvents = 'none';
-        btn.classList.add('opacity-50', 'cursor-not-allowed', 'pointer-events-none', 'bg-slate-400');
-        btn.classList.remove('bg-brand-red', 'hover:bg-brand-redLight');
-        
-        const span = btn.querySelector('span');
-        if (span) {
-          span.textContent = 'Camp Full';
-        } else if (btn.tagName === 'BUTTON' && !btn.querySelector('svg')) {
-          btn.textContent = 'Camp Full';
-        }
-      });
-    }
-  } catch (err) {
-    console.error("Error checking camp capacity:", err);
-  }
-}
-
-checkCampCapacity();
-</script>
 </body>
 </html>
