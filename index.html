@@ -769,9 +769,8 @@ window.toggleCashNote = toggleCashNote;
       }
       return window.nevilleDB;
     }
-
-    // STEP 1: Details Submit -> Allow up to 5 different campers per email (block same camper/DOB or >5) -> Step 2 Waiver
-    async function handleDetailsSubmit(event) {
+// STEP 1: Details Submit -> Allow up to 5 different campers per email (block same camper/DOB or >5) -> Step 2 Waiver
+    window.handleDetailsSubmit = async function handleDetailsSubmit(event) {
       if (event) event.preventDefault();
 
       if (window.CAMP_SOLD_OUT) {
@@ -794,7 +793,7 @@ window.toggleCashNote = toggleCashNote;
       const enteredCamperName = nameInput.value.trim().toLowerCase();
       const enteredCamperDOB = dobInput.value.trim();
 
-      const dbHandle = await waitForDB();
+      const dbHandle = typeof waitForDB === "function" ? await waitForDB() : null;
       if (dbHandle) {
         try {
           const { db, ref, get } = dbHandle;
@@ -844,7 +843,7 @@ window.toggleCashNote = toggleCashNote;
       }
 
       const selectedPayment = document.querySelector('input[name="paymentMethod"]:checked');
-      cachedFormData = {
+      window.cachedFormData = {
         camperName: document.getElementById("camperName")?.value.trim() || "",
         camperDOB: document.getElementById("camperDOB")?.value || "",
         camperGrade: document.getElementById("camperGrade")?.value || "",
@@ -860,17 +859,29 @@ window.toggleCashNote = toggleCashNote;
         timestamp: Date.now()
       };
 
-      detailsSection.classList.add("hidden");
-      waiverSection.classList.remove("hidden");
-      updateStepTracker(2);
+      // Safely grab sections from DOM so they never throw undefined errors
+      const detailsSection = document.getElementById("step1DetailsSection") || document.getElementById("detailsSection");
+      const waiverSection = document.getElementById("step2WaiverSection") || document.getElementById("waiverSection");
+
+      if (detailsSection) detailsSection.classList.add("hidden");
+      if (waiverSection) {
+        waiverSection.classList.remove("hidden");
+        waiverSection.scrollIntoView({ behavior: "smooth" });
+      } else {
+        console.error("Waiver section element not found in DOM.");
+      }
+
+      if (typeof updateStepTracker === "function") {
+        updateStepTracker(2);
+      }
       
       const waiverNameDisplay = document.getElementById("waiverCamperNameDisplay");
       if (waiverNameDisplay) {
-        waiverNameDisplay.textContent = cachedFormData.camperName || "Camper";
+        waiverNameDisplay.textContent = window.cachedFormData.camperName || "Camper";
       }
+    };
       
-      waiverSection.scrollIntoView({ behavior: "smooth" });
-    } // <--- Closing brace belongs down here!
+ 
 
     // STEP 2: Waiver Submit -> Save to Firebase & Storage -> Move to Step 3 Auth Gate
     async function handleWaiverSubmit(event) {
