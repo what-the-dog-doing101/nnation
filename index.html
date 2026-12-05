@@ -1260,6 +1260,7 @@ onValue(ref(db, 'site_content'), (snapshot) => {
 });
 
 // 4. Verify actual capacity: If under limit, unlock normal functionality and reveal info
+// 4. Verify actual capacity: Safely check capacity and current count without getting stuck
 async function checkCampCapacity() {
   try {
     const [capSnap, regSnap] = await Promise.all([
@@ -1267,13 +1268,18 @@ async function checkCampCapacity() {
       get(ref(db, 'registrations'))
     ]);
 
-    const maxCapacity = capSnap.exists() ? parseInt(capSnap.val(), 10) : 50;
-    const regs = regSnap.exists() ? regSnap.val() : {};
+    // Default to 72 if maxCapacity isn't set yet in Firebase
+    const maxCapacity = capSnap.exists() && capSnap.val() !== null ? parseInt(capSnap.val(), 10) : 72;
+    
+    // Safely parse registrations (handling null/empty states when camp is reset to 0)
+    const regs = regSnap.exists() && regSnap.val() !== null ? regSnap.val() : {};
     const currentCount = Object.keys(regs).length;
+
+    console.log(`Current Campers: ${currentCount} / Max Capacity: ${maxCapacity}`);
 
     const fullBanner = document.getElementById('fullCampBanner');
 
-    // If spots ARE available, lift restrictions smoothly without reloading
+    // If spots ARE available (e.g. 0 < 72)
     if (currentCount < maxCapacity) {
       // Reveal sensitive info/location/pricing elements
       const sensitiveElements = document.querySelectorAll('#locationTitle, #locationAddress, #campDatesDisplay, .camp-pricing-info, .sensitive-camp-info');
@@ -1281,12 +1287,12 @@ async function checkCampCapacity() {
         if (el) el.classList.remove('hidden');
       });
 
-      // Remove full camp banner if it exists
+      // Remove full camp banner if it's currently showing
       if (fullBanner) {
         fullBanner.remove();
       }
     } else {
-      // If full, ensure top banner explanation is present
+      // Only show full banner if count has actually reached or exceeded capacity
       if (!fullBanner) {
         const topBanner = document.createElement('div');
         topBanner.id = 'fullCampBanner';
@@ -1300,7 +1306,7 @@ async function checkCampCapacity() {
   }
 }
 
-// Run it once on load. DO NOT wrap this in a 1-second setInterval!
+// Run it once on load
 checkCampCapacity();
 </script>
 </body>
