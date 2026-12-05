@@ -1140,27 +1140,28 @@
     restorePendingRegistration();
 
     function handleInitialRoute() {
-      restorePendingRegistration();
-      const params = new URLSearchParams(window.location.search);
+  restorePendingRegistration();
+  const params = new URLSearchParams(window.location.search);
 
-      if (params.has("ticket") || currentRegId) {
-        document.getElementById("viewHome").classList.add("hidden");
-        document.getElementById("viewRegister").classList.remove("hidden");
-        document.getElementById("step1DetailsSection").classList.add("hidden");
-        document.getElementById("step2WaiverSection").classList.add("hidden");
-        document.getElementById("step3AuthGate").classList.remove("hidden");
-        updateStepTracker(3);
+  // ONLY show Step 3 if there is an active ticket in the URL being processed right now
+  if (params.has("ticket")) {
+    document.getElementById("viewHome").classList.add("hidden");
+    document.getElementById("viewRegister").classList.remove("hidden");
+    document.getElementById("step1DetailsSection").classList.add("hidden");
+    document.getElementById("step2WaiverSection").classList.add("hidden");
+    document.getElementById("step3AuthGate").classList.remove("hidden");
+    updateStepTracker(3);
 
-        if (!authScriptLoaded) {
-          loadAuthScript();
-          authScriptLoaded = true;
-        }
-      } else if (window.location.hash === "#register") {
-        switchView("register");
-      } else {
-        switchView("home");
-      }
+    if (!authScriptLoaded) {
+      loadAuthScript();
+      authScriptLoaded = true;
     }
+  } else if (window.location.hash === "#register") {
+    switchView("register");
+  } else {
+    switchView("home");
+  }
+}
 
     if (document.readyState === "loading") {
       window.addEventListener("DOMContentLoaded", handleInitialRoute);
