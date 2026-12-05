@@ -628,7 +628,7 @@
 
     initFirebaseSync();
   </script>
-<script>
+  <script>
     window.DEV_BYPASS_AUTH = false;
 
     function generateRegistrationID() {
@@ -678,6 +678,16 @@
       }
     }
 
+    function clearPendingRegistration() {
+      try {
+        localStorage.removeItem("nn_pending_reg_id");
+        localStorage.removeItem("nn_pending_form_data");
+        sessionStorage.removeItem("nn_pending_reg_id");
+        sessionStorage.removeItem("nn_pending_form_data");
+        document.cookie = "nn_pending_reg_id=; path=/; max-age=0";
+      } catch (e) {}
+    }
+
     function toggleCashNote(show) {
       const container = document.getElementById("cashNoteContainer");
       if (show) {
@@ -725,39 +735,8 @@
       window.scrollTo(0, 0);
     }
 
-    restorePendingRegistration();
-
-    function handleInitialRoute() {
-      restorePendingRegistration();
-      const params = new URLSearchParams(window.location.search);
-
-      if (params.has("ticket")) {
-        document.getElementById("viewHome").classList.add("hidden");
-        document.getElementById("viewRegister").classList.remove("hidden");
-        document.getElementById("step1DetailsSection").classList.add("hidden");
-        document.getElementById("step2WaiverSection").classList.add("hidden");
-        document.getElementById("step3AuthGate").classList.remove("hidden");
-        updateStepTracker(3);
-
-        if (!authScriptLoaded) {
-          loadAuthScript();
-          authScriptLoaded = true;
-        }
-      } else if (window.location.hash === "#register") {
-        switchView("register");
-      } else {
-        switchView("home");
-      }
-    }
-
-    if (document.readyState === "loading") {
-      window.addEventListener("DOMContentLoaded", handleInitialRoute);
-    } else {
-      handleInitialRoute();
-    }
-
     window.AUTH_ENABLED = 1;
-    window.AUTH_APP_NAME = "Neville Nation Basketball Camp";
+    window.AUTH_APP_NAME = "Neville Nation";
     window.AUTH_PRIMARY_COLOR = "#2563eb";
     window.AUTH_BG_COLOR = "#eff6ff";
     window.AUTH_CARD_BG = "#ffffff";
@@ -774,8 +753,10 @@
       detailsSection.classList.add("hidden");
       waiverSection.classList.add("hidden");
       authGate.classList.remove("hidden");
-      document.getElementById("authTitle").textContent = title;
-      document.getElementById("authDesc").textContent = desc;
+      const titleEl = document.getElementById("authTitle");
+      const descEl = document.getElementById("authDesc");
+      if (titleEl) titleEl.textContent = title;
+      if (descEl) descEl.textContent = desc;
       authStatus.textContent = msg;
       retryBtn.classList.toggle("hidden", !showRetry);
     }
@@ -788,7 +769,7 @@
       return window.nevilleDB;
     }
 
-    // STEP 1: Details Submit -> Block duplicate email until cleared/archived -> Move to Step 2 Waiver
+    // STEP 1: Details Submit -> Allow up to 5 different campers per email (block same camper/DOB or >5) -> Step 2 Waiver
     async function handleDetailsSubmit(event) {
       event.preventDefault();
       if (window.CAMP_SOLD_OUT) {
@@ -797,6 +778,8 @@
       }
 
       const enteredEmail = document.getElementById("parentEmailInput").value.trim().toLowerCase();
+      const enteredCamperName = document.getElementById("camperName").value.trim().toLowerCase();
+      const enteredCamperDOB = document.getElementById("camperDOB").value.trim();
 
       const dbHandle = await waitForDB();
       if (dbHandle) {
@@ -805,26 +788,45 @@
           const regsSnap = await get(ref(db, "registrations"));
           if (regsSnap.exists()) {
             const allRegs = Object.values(regsSnap.val());
-            const duplicate = allRegs.find(
+            const activeForEmail = allRegs.filter(
               (r) =>
                 r &&
                 r.status !== "Archived" &&
                 (r.parentEmail || "").trim().toLowerCase() === enteredEmail
             );
 
-            if (duplicate) {
+            // 1. Block if the exact same camper (same name + DOB) is already registered under this email
+            const duplicateCamper = activeForEmail.find(
+              (r) =>
+                (r.camperName || "").trim().toLowerCase() === enteredCamperName &&
+                (r.camperDOB || "").trim() === enteredCamperDOB
+            );
+
+            if (duplicateCamper) {
+              alert(
+                "This camper (" +
+                  document.getElementById("camperName").value.trim() +
+                  ") is already registered under " +
+                  enteredEmail +
+                  " (Tracking ID: " +
+                  (duplicateCamper.registrationId || "Pending") +
+                  "). Please contact Coach Neville if you need to make changes."
+              );
+              return;
+            }
+
+            // 2. Block if 5 campers have already been registered under this email
+            if (activeForEmail.length >= 5) {
               alert(
                 "This email (" +
                   enteredEmail +
-                  ") has already been used to register for this year's camp (Tracking ID: " +
-                  (duplicate.registrationId || "Pending") +
-                  "). Please contact Coach Neville if you need to make changes."
+                  ") has reached the maximum of 5 camper registrations for this year's camp. Please contact Coach Neville if you need to register additional campers."
               );
               return;
             }
           }
         } catch (err) {
-          console.error("Duplicate email check error:", err);
+          console.error("Registration limit check error:", err);
         }
       }
 
@@ -898,12 +900,14 @@
       authFinished = true;
       restorePendingRegistration();
 
+      document.getElementById("viewHome").classList.add("hidden");
+      document.getElementById("viewRegister").classList.remove("hidden");
       detailsSection.classList.add("hidden");
       waiverSection.classList.add("hidden");
       authGate.classList.add("hidden");
       updateStepTracker(4);
 
-      if (window.location.search.includes("ticket=")) {
+      if (window.location.search.includes("ticket=") || window.location.search.includes("ossauth")) {
         const cleanUrl = window.location.origin + window.location.pathname;
         window.history.replaceState({}, document.title, cleanUrl);
       }
@@ -1050,6 +1054,8 @@
         venmoBtn.textContent = "Pay $" + tuitionAmount + " via Venmo (@" + venmoHandle + ")";
       }
 
+      clearPendingRegistration();
+
       document.getElementById("viewRegister").classList.remove("hidden");
       document.getElementById("step4PaymentSection").classList.remove("hidden");
       document.getElementById("step4PaymentSection").scrollIntoView({ behavior: "smooth" });
@@ -1125,7 +1131,37 @@
       };
       document.head.appendChild(authScript);
     }
+
+    restorePendingRegistration();
+
+    function handleInitialRoute() {
+      restorePendingRegistration();
+      const params = new URLSearchParams(window.location.search);
+
+      if (params.has("ticket") || currentRegId) {
+        document.getElementById("viewHome").classList.add("hidden");
+        document.getElementById("viewRegister").classList.remove("hidden");
+        document.getElementById("step1DetailsSection").classList.add("hidden");
+        document.getElementById("step2WaiverSection").classList.add("hidden");
+        document.getElementById("step3AuthGate").classList.remove("hidden");
+        updateStepTracker(3);
+
+        if (!authScriptLoaded) {
+          loadAuthScript();
+          authScriptLoaded = true;
+        }
+      } else if (window.location.hash === "#register") {
+        switchView("register");
+      } else {
+        switchView("home");
+      }
+    }
+
+    if (document.readyState === "loading") {
+      window.addEventListener("DOMContentLoaded", handleInitialRoute);
+    } else {
+      handleInitialRoute();
+    }
   </script>
- 
 </body>
 </html>
