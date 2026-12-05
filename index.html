@@ -1192,7 +1192,42 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getDatabase(app);
 
-// 2. Real-time listener for site content & coaches
+// 2. SAFETY FIRST: Set all registration elements to "Camp Full" and hide sensitive info BY DEFAULT
+function applyDefaultFullState() {
+  // Hide sensitive location/pricing info immediately on load
+  const sensitiveElements = document.querySelectorAll('#locationTitle, #locationAddress, #campDatesDisplay, .camp-pricing-info, .sensitive-camp-info');
+  sensitiveElements.forEach(el => {
+    if (el) el.classList.add('hidden');
+  });
+
+  // Lock every single register button/link across the entire page instantly
+  const allRegisterElements = document.querySelectorAll(
+    'a[href*="register"], a[href="#register"], button[onclick*="register"], .register-btn, #heroRegisterBtn, #navRegisterBtn, #bannerRegisterBtn, #bottomRegisterBtn, a:has(> span), button'
+  );
+
+  allRegisterElements.forEach(el => {
+    const text = (el.textContent || "").toLowerCase();
+    if (text.includes("register") || text.includes("sign up") || el.id.toLowerCase().includes("register")) {
+      el.removeAttribute('href');
+      el.style.pointerEvents = 'none';
+      el.disabled = true;
+      el.classList.add('opacity-50', 'blur-[0.5px]', 'cursor-not-allowed', 'bg-slate-400', 'pointer-events-none');
+      el.classList.remove('bg-brand-red', 'hover:bg-brand-redLight', 'bg-brand-navy', 'text-white');
+      el.textContent = 'Camp Full';
+      
+      el.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        alert("Registration is currently full.");
+      }, true);
+    }
+  });
+}
+
+// Run default lock immediately before waiting for network
+applyDefaultFullState();
+
+// 3. Real-time listener for site content & coaches (Only reveals info if spots are open)
 onValue(ref(db, 'site_content'), (snapshot) => {
   const data = snapshot.val();
   if (!data) return;
@@ -1224,7 +1259,7 @@ onValue(ref(db, 'site_content'), (snapshot) => {
   }
 });
 
-// 3. Check Capacity, Banner Injection, Info Hiding & Complete Lock
+// 4. Verify actual capacity: If under limit, unlock normal functionality and reveal info
 async function checkCampCapacity() {
   try {
     const [capSnap, regSnap] = await Promise.all([
@@ -1236,40 +1271,26 @@ async function checkCampCapacity() {
     const regs = regSnap.exists() ? regSnap.val() : {};
     const currentCount = Object.keys(regs).length;
 
-    if (currentCount >= maxCapacity) {
-      // A. Inject Detailed Top Banner Notice
-      const topBanner = document.createElement('div');
-      topBanner.className = "bg-brand-red text-white text-center py-3 px-4 font-bold text-xs sm:text-sm uppercase tracking-wider sticky top-0 z-50 shadow-md";
-      topBanner.textContent = "Registration is currently full as we have reached our maximum camper capacity. Thank you for your support, and we would love to see you next year!";
-      document.body.prepend(topBanner);
-
-      // B. Hide Information Likely to Change Next Year (Dates, Location, Pricing wrappers)
-      const changingInfoElements = document.querySelectorAll('#campDatesDisplay, #locationTitle, #locationAddress, .camp-details-section');
-      changingInfoElements.forEach(el => {
-        if (el) el.classList.add('hidden');
+    // If spots ARE available, lift the restrictions
+    if (currentCount < maxCapacity) {
+      // Reveal sensitive info back
+      const sensitiveElements = document.querySelectorAll('#locationTitle, #locationAddress, #campDatesDisplay, .camp-pricing-info, .sensitive-camp-info');
+      sensitiveElements.forEach(el => {
+        if (el) el.classList.remove('hidden');
       });
 
-      // C. Target ALL Registration Buttons & Bottom Links aggressively
-      const registerElements = document.querySelectorAll(
-        '#heroRegisterBtn, #navRegisterBtn, #bannerRegisterBtn, #bottomRegisterBtn, .register-btn, a[href*="register"], a[href="#register"], button[onclick*="register"]'
-      );
-
-      registerElements.forEach(el => {
-        if (el) {
-          el.removeAttribute('href');
-          el.style.pointerEvents = 'none';
-          el.disabled = true;
-          el.classList.add('opacity-50', 'blur-[0.5px]', 'cursor-not-allowed', 'bg-slate-400');
-          el.classList.remove('bg-brand-red', 'hover:bg-brand-redLight', 'bg-brand-navy', 'text-white');
-          el.textContent = 'Camp Full — Waitlist Only';
-          
-          el.addEventListener('click', function(e) {
-            e.preventDefault();
-            e.stopImmediatePropagation();
-            alert("We have reached full capacity for Neville Nation Basketball Camp! Registration is closed.");
-          }, true);
-        }
-      });
+      // Reload or restore normal register buttons (reloading page or resetting elements)
+      // Or simply let normal buttons work if you prefer, but keeping it simple: reload state or clear locks if not full
+      window.location.reload(); // Ensures clean unlock if spots opened up
+    } else {
+      // If full, ensure top banner explanation is present
+      if (!document.getElementById('fullCampBanner')) {
+        const topBanner = document.createElement('div');
+        topBanner.id = 'fullCampBanner';
+        topBanner.className = "bg-brand-red text-white text-center py-3 px-4 font-bold text-xs sm:text-sm uppercase tracking-wider sticky top-0 z-50 shadow-md";
+        topBanner.textContent = "Registration is currently full as we have reached our maximum camper capacity. Thank you for your support, and we would love to see you next year!";
+        document.body.prepend(topBanner);
+      }
     }
   } catch (err) {
     console.error("Error checking camp capacity:", err);
