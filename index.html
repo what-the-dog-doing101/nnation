@@ -1260,7 +1260,6 @@ onValue(ref(db, 'site_content'), (snapshot) => {
 });
 
 // 4. Verify actual capacity: If under limit, unlock normal functionality and reveal info
-// 4. Verify actual capacity: Safely check capacity and current count without getting stuck
 async function checkCampCapacity() {
   try {
     const [capSnap, regSnap] = await Promise.all([
@@ -1268,10 +1267,7 @@ async function checkCampCapacity() {
       get(ref(db, 'registrations'))
     ]);
 
-    // Default to 72 if maxCapacity isn't set yet in Firebase
-    const maxCapacity = capSnap.exists() && capSnap.val() !== null ? parseInt(capSnap.val(), 10) : 72;
-    
-    // Safely parse registrations (handling null/empty states when camp is reset to 0)
+    const maxCapacity = capSnap.exists() && capSnap.val() !== null ? parseInt(capSnap.val(), 10) : 50;
     const regs = regSnap.exists() && regSnap.val() !== null ? regSnap.val() : {};
     const currentCount = Object.keys(regs).length;
 
@@ -1279,20 +1275,46 @@ async function checkCampCapacity() {
 
     const fullBanner = document.getElementById('fullCampBanner');
 
-    // If spots ARE available (e.g. 0 < 72)
+    // If spots ARE available
     if (currentCount < maxCapacity) {
-      // Reveal sensitive info/location/pricing elements
+      // 1. Reveal sensitive info/location/pricing elements
       const sensitiveElements = document.querySelectorAll('#locationTitle, #locationAddress, #campDatesDisplay, .camp-pricing-info, .sensitive-camp-info');
       sensitiveElements.forEach(el => {
         if (el) el.classList.remove('hidden');
       });
 
-      // Remove full camp banner if it's currently showing
+      // 2. Remove full camp banner if it's currently showing
       if (fullBanner) {
         fullBanner.remove();
       }
+
+      // 3. Unlock and restore normal register buttons
+      const registerButtons = [
+        document.getElementById("navRegisterBtn"),
+        document.getElementById("heroRegisterBtn"),
+        document.getElementById("bottomRegisterBtn")
+      ];
+
+      registerButtons.forEach(btn => {
+        if (btn) {
+          btn.disabled = false;
+          btn.classList.remove('opacity-50', 'blur-[0.5px]', 'cursor-not-allowed', 'pointer-events-none', 'bg-slate-400');
+          btn.classList.add('bg-brand-red', 'hover:bg-brand-redLight');
+          
+          const span = btn.querySelector('span');
+          if (span) {
+            span.textContent = 'Register Camper';
+          } else {
+            btn.textContent = 'Register Camper';
+          }
+
+          btn.onclick = function() {
+            switchView('register');
+          };
+        }
+      });
     } else {
-      // Only show full banner if count has actually reached or exceeded capacity
+      // If full, show full banner
       if (!fullBanner) {
         const topBanner = document.createElement('div');
         topBanner.id = 'fullCampBanner';
