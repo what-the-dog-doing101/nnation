@@ -1316,32 +1316,42 @@
             document.getElementById("soldOutBanner")?.classList.remove("hidden");
             document.getElementById("step1DetailsSection")?.classList.add("hidden");
             
-            // Update registration buttons to say "Camp Full" and disable them
-            ["navRegisterBtn", "heroRegisterBtn", "bannerRegisterBtn", "bottomRegisterBtn"].forEach(btnId => {
-              const btn = document.getElementById(btnId);
-              if (btn) {
-                btn.innerHTML = `
-                  <span>Camp Full</span>
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                  </svg>
-                `;
-                btn.classList.add("bg-slate-600", "hover:bg-slate-700", "opacity-80", "cursor-not-allowed", "blur-[0.5px]");
-                btn.classList.remove("bg-brand-red", "hover:bg-brand-redLight", "bg-white", "text-brand-navy");
-                btn.onclick = (e) => {
-                  e.preventDefault();
-                  alert("Camp is currently at full capacity. Thank you for your support!");
-                };
-              }
-            });
-          }
-        }
-      } catch (err) {
-        console.error("Firebase capacity & sync check error:", err);
+             // Update registration buttons to say Camp Full and disable them
+    ['navRegisterBtn', 'heroRegisterBtn', 'bannerRegisterBtn', 'bottomRegisterBtn'].forEach(btnId => {
+      const btn = document.getElementById(btnId);
+      if (btn) {
+        btn.disabled = true; // Properly disables <button> elements
+        btn.innerHTML = `
+          <span>Camp Full</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+          </svg>
+        `;
+        btn.classList.add('bg-slate-600', 'hover:bg-slate-700', 'opacity-80', 'cursor-not-allowed', 'blur-[0.5px]');
+        btn.classList.remove('bg-brand-red', 'hover:bg-brand-redLight', 'bg-white', 'text-brand-navy');
+        
+        // Prevent clicks if the elements are <a> tags instead of <button> tags
+        btn.onclick = (e) => {
+          e.preventDefault();
+        };
       }
-    }
+    });
 
-    checkCampCapacityAndSync();
+  } catch (err) {
+    console.error('Firebase capacity & sync check error:', err);
+  }
+}
+
+// Keep the banner visibility check outside of the button click handler
+setInterval(() => {
+  const btn = document.getElementById('heroRegisterBtn');
+  const banner = document.getElementById('soldOutBanner');
+  if (btn && banner && !btn.classList.contains('blur-[0.5px]')) {
+    banner.style.display = 'none';
+  }
+}, 500);
+
+checkCampCapacityAndSync();
   </script>
 </body>
 </html>
