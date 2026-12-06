@@ -1296,21 +1296,21 @@
   <!-- Firebase & Site Sync Script -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, get, push, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { getDatabase, ref, get, push, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyC9dLDPLW557-dgR-wXcXavxdbZfomey0Y",
-      authDomain: "neville-nation-basketball.firebaseapp.com",
-      databaseURL: "https://neville-nation-basketball-default-rtdb.firebaseio.com",
-      projectId: "neville-nation-basketball",
-      storageBucket: "neville-nation-basketball.firebasestorage.app",
-      messagingSenderId: "720405881",
-      appId: "1:720405881:web:77c09c092c5902360f5ba8"
-    };
+const firebaseConfig = {
+  apiKey: "AIzaSyC9dLDPLW557-dgR-wXcXavxdbZfomey0Y",
+  authDomain: "neville-nation-basketball.firebaseapp.com",
+  databaseURL: "https://neville-nation-basketball-default-rtdb.firebaseio.com",
+  projectId: "neville-nation-basketball",
+  storageBucket: "neville-nation-basketball.firebasestorage.app",
+  messagingSenderId: "720405881",
+  appId: "1:720405881:web:77c09c092c5902360f5ba8"
+};
 
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    window.nevilleDB = { db, ref, get, push, set, update, onValue };
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+window.nevilleDB = { db, ref, get, push, set, update, onValue };
 
     async function initFirebaseSync() {
       try {
