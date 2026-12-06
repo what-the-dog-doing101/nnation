@@ -1249,12 +1249,14 @@
       handleInitialRoute();
     }
   </script>
-  <!-- Firebase & Site Sync Script -->
+ 
+<!-- Firebase & Site Sync Script -->
 <script type="module">
-  import { initializeApp } from "https://gstatic.com";
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
   import { getDatabase, ref, get, push, set, update, onValue } from "https://gstatic.com";
 
-  const firebaseConfig = {
+ 
+ const firebaseConfig = {
     apiKey: "AIzaSyC9dLDPLW557-dgR-wXcXavxdbZfomey0Y",
     authDomain: "https://firebaseapp.com",
     databaseURL: "https://firebaseio.com",
@@ -1301,19 +1303,32 @@
           if (tuitionEl) tuitionEl.textContent = val.tuition;
         }
 
-        // Update Coaches (Firebase indexes 0, 1, 2 -> HTML IDs coach1, coach2, coach3)
-        if (val.coaches && Array.isArray(val.coaches)) {
-          val.coaches.forEach((coach, index) => {
-            if (!coach) return;
-            const num = index + 1;
-            const nameEl = document.getElementById(`coach${num}Name`);
-            const subEl = document.getElementById(`coach${num}Sub`);
-            const descEl = document.getElementById(`coach${num}Desc`);
+        // Rebuild Coaches dynamically (only renders coaches present in Firebase; removes missing ones)
+        const coachesContainer = document.getElementById("coachesContainer");
+        if (coachesContainer) {
+          const rawCoaches = val.coaches ? (Array.isArray(val.coaches) ? val.coaches : Object.values(val.coaches)) : [];
+          const validCoaches = rawCoaches.filter(coach => coach && coach.name);
 
-            if (nameEl && coach.name) nameEl.textContent = coach.name;
-            if (subEl && coach.sub) subEl.textContent = coach.sub;
-            if (descEl && coach.desc) descEl.textContent = coach.desc;
-          });
+          coachesContainer.innerHTML = validCoaches.map((coach, index) => {
+            const isLead = index === 0;
+            const badgeClass = isLead ? "bg-brand-red/10 text-brand-red" : "bg-brand-navy/10 text-brand-navy";
+            const badgeText = coach.role || (isLead ? "Camp Director &amp; Lead" : "Assistant Instructor");
+            const footerText = coach.title || (isLead ? "Head Instructor" : "Assistant Coach");
+
+            return `
+              <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+                <div>
+                  <span class="inline-block ${badgeClass} text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md mb-3">
+                    ${badgeText}
+                  </span>
+                  <h3 class="text-xl font-bold text-brand-navy">${coach.name}</h3>
+                  <p class="text-xs text-slate-500 font-semibold mt-1">${coach.sub || ""}</p>
+                  <p class="text-sm text-slate-600 leading-relaxed mt-3">${coach.desc || ""}</p>
+                </div>
+                <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-400 font-medium">${footerText}</div>
+              </div>
+            `;
+          }).join("");
         }
       }
 
