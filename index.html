@@ -1290,6 +1290,22 @@
     } else {
       handleInitialRoute();
     }
+   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC9dLDPLW557-dgR-wXcXavxdbZfomey0Y",
+      authDomain: "neville-nation-basketball.firebaseapp.com",
+      databaseURL: "https://neville-nation-basketball-default-rtdb.firebaseio.com",
+      projectId: "neville-nation-basketball",
+      storageBucket: "neville-nation-basketball.firebasestorage.app",
+      messagingSenderId: "720405881",
+      appId: "1:720405881:web:77c09c092c5902360f5ba8"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
     async function initFirebaseSync() {
       try {
         const siteContentRef = ref(db, "site_content");
