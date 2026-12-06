@@ -1290,8 +1290,13 @@
     } else {
       handleInitialRoute();
     }
-   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+  
+  
+  </script>
+  <!-- Firebase & Site Sync Script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getDatabase, ref, get, push, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyC9dLDPLW557-dgR-wXcXavxdbZfomey0Y",
@@ -1305,6 +1310,7 @@
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
+    window.nevilleDB = { db, ref, get, push, set, update, onValue };
 
     async function initFirebaseSync() {
       try {
