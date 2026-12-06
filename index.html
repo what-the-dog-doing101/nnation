@@ -1249,16 +1249,15 @@
       handleInitialRoute();
     }
   </script>
-
- <!-- Firebase & Site Sync Script -->
+  <!-- Firebase & Site Sync Script -->
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-  import { getDatabase, ref, get, push, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+  import { initializeApp } from "https://gstatic.com";
+  import { getDatabase, ref, get, push, set, update, onValue } from "https://gstatic.com";
 
   const firebaseConfig = {
     apiKey: "AIzaSyC9dLDPLW557-dgR-wXcXavxdbZfomey0Y",
-    authDomain: "neville-nation-basketball.firebaseapp.com",
-    databaseURL: "https://neville-nation-basketball-default-rtdb.firebaseio.com",
+    authDomain: "https://firebaseapp.com",
+    databaseURL: "https://firebaseio.com",
     projectId: "neville-nation-basketball",
     storageBucket: "neville-nation-basketball.firebasestorage.app",
     messagingSenderId: "720405881",
@@ -1271,7 +1270,7 @@
 
   async function checkCampCapacityAndSync() {
     try {
-      // 1. Fetch site content which holds maxCapacity and camp details
+      // 1. Fetch site content which holds maxCapacity, camp details, and coaches
       const siteContentRef = ref(db, "site_content");
       const siteSnap = await get(siteContentRef);
       
@@ -1301,6 +1300,21 @@
           const tuitionEl = document.getElementById("displayTuition");
           if (tuitionEl) tuitionEl.textContent = val.tuition;
         }
+
+        // Update Coaches (Firebase indexes 0, 1, 2 -> HTML IDs coach1, coach2, coach3)
+        if (val.coaches && Array.isArray(val.coaches)) {
+          val.coaches.forEach((coach, index) => {
+            if (!coach) return;
+            const num = index + 1;
+            const nameEl = document.getElementById(`coach${num}Name`);
+            const subEl = document.getElementById(`coach${num}Sub`);
+            const descEl = document.getElementById(`coach${num}Desc`);
+
+            if (nameEl && coach.name) nameEl.textContent = coach.name;
+            if (subEl && coach.sub) subEl.textContent = coach.sub;
+            if (descEl && coach.desc) descEl.textContent = coach.desc;
+          });
+        }
       }
 
       // 2. Fetch all registrations and count active ones
@@ -1321,7 +1335,7 @@
           ['navRegisterBtn', 'heroRegisterBtn', 'bannerRegisterBtn', 'bottomRegisterBtn'].forEach(btnId => {
             const btn = document.getElementById(btnId);
             if (btn) {
-              btn.disabled = true; // Properly disables <button> elements
+              btn.disabled = true;
               btn.innerHTML = `
                 <span>Camp Full</span>
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -1331,14 +1345,13 @@
               btn.classList.add('bg-slate-600', 'hover:bg-slate-700', 'opacity-80', 'cursor-not-allowed', 'blur-[0.5px]');
               btn.classList.remove('bg-brand-red', 'hover:bg-brand-redLight', 'bg-white', 'text-brand-navy');
               
-              // Prevent clicks if the elements are <a> tags instead of <button> tags
               btn.onclick = (e) => {
                 e.preventDefault();
               };
             }
           });
-        } // <-- Added: closes if (activeCount >= maxCapacity)
-      }   // <-- Added: closes if (regsSnap.exists())
+        }
+      }
     } catch (err) {
       console.error('Firebase capacity & sync check error:', err);
     }
@@ -1355,6 +1368,5 @@
 
   checkCampCapacityAndSync();
 </script>
-
 </body>
 </html>
