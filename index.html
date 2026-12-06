@@ -1264,13 +1264,25 @@
 
           // Update site content UI elements
           if (val.campDates) {
-            document.getElementById("campDatesHero").textContent = "Dates: " + val.campDates;
-            document.getElementById("campDatesBanner").textContent = "Dates: " + val.campDates;
-            document.getElementById("campDatesDetails").textContent = val.campDates;
+            const heroDates = document.getElementById("campDatesHero");
+            const bannerDates = document.getElementById("campDatesBanner");
+            const detailsDates = document.getElementById("campDatesDetails");
+            if (heroDates) heroDates.textContent = "Dates: " + val.campDates;
+            if (bannerDates) bannerDates.textContent = "Dates: " + val.campDates;
+            if (detailsDates) detailsDates.textContent = val.campDates;
           }
-          if (val.locationName) document.getElementById("locationTitle").textContent = val.locationName;
-          if (val.locationAddress) document.getElementById("locationAddress").textContent = val.locationAddress;
-          if (val.tuition) document.getElementById("displayTuition").textContent = val.tuition;
+          if (val.locationName) {
+            const locTitle = document.getElementById("locationTitle");
+            if (locTitle) locTitle.textContent = val.locationName;
+          }
+          if (val.locationAddress) {
+            const locAddr = document.getElementById("locationAddress");
+            if (locAddr) locAddr.textContent = val.locationAddress;
+          }
+          if (val.tuition) {
+            const tuitionEl = document.getElementById("displayTuition");
+            if (tuitionEl) tuitionEl.textContent = val.tuition;
+          }
         }
 
         // 2. Fetch all registrations and count active ones
