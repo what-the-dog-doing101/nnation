@@ -1252,14 +1252,26 @@
     const db = getDatabase(app);
     window.nevilleDB = { db, ref, get, push, set, update, onValue };
 
-  async function checkCampCapacityAndSync() {
+async function checkCampCapacityAndSync() {
       try {
-        // 1. Fetch dynamic max capacity from Firebase settings, default to 72
-        let maxCapacity = 72;
-        const settingsSnap = await get(ref(db, "settings"));
-        if (settingsSnap.exists()) {
-          const val = settingsSnap.val();
-          if (val.capacity) maxCapacity = Number(val.capacity);
+        // 1. Fetch site content which holds maxCapacity and camp details
+        const siteContentRef = ref(db, "site_content");
+        const siteSnap = await get(siteContentRef);
+        
+        let maxCapacity = 72; // Default fallback
+        if (siteSnap.exists()) {
+          const val = siteSnap.val();
+          if (val.maxCapacity) maxCapacity = Number(val.maxCapacity);
+
+          // Update site content UI elements
+          if (val.campDates) {
+            document.getElementById("campDatesHero").textContent = "Dates: " + val.campDates;
+            document.getElementById("campDatesBanner").textContent = "Dates: " + val.campDates;
+            document.getElementById("campDatesDetails").textContent = val.campDates;
+          }
+          if (val.locationName) document.getElementById("locationTitle").textContent = val.locationName;
+          if (val.locationAddress) document.getElementById("locationAddress").textContent = val.locationAddress;
+          if (val.tuition) document.getElementById("displayTuition").textContent = val.tuition;
         }
 
         // 2. Fetch all registrations and count active ones
@@ -1289,6 +1301,10 @@
             });
           }
         }
+      } catch (err) {
+        console.error("Firebase capacity & sync check error:", err);
+      }
+    }
 
         // 2. Pull Site Content Settings
         const siteContentRef = ref(db, "site_content");
