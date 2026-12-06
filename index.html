@@ -41,7 +41,15 @@
   </script>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-brand-red selection:text-white min-h-screen flex flex-col justify-between overflow-x-hidden">
-
+<!-- Sold Out Banner -->
+      <div id="soldOutBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-8 text-center shadow-lg mb-6">
+        <div class="inline-block bg-brand-red/10 text-brand-red text-xs font-bold uppercase px-3 py-1 rounded-full mb-3">Registration Closed</div>
+        <h2 class="font-display text-3xl font-bold uppercase text-brand-navy mb-2">We Would Love to See You on the Court Next Year!</h2>
+        <p class="text-slate-600 text-sm leading-relaxed mb-6">
+          Due to incredible response from our community, Neville Nation Basketball Camp has reached maximum capacity for this session. Thank you so much for your support! We would love to see you on the court next year.
+        </p>
+        <button onclick="switchView('home')" class="bg-brand-navy text-white font-bold px-6 py-3 rounded-xl transition">Return to Home</button>
+      </div>
   <!-- Header / Navigation -->
   <header class="sticky top-0 z-40 bg-brand-navy/95 backdrop-blur-md border-b border-brand-navyBorder text-white">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
@@ -1299,14 +1307,21 @@
             document.getElementById("soldOutBanner")?.classList.remove("hidden");
             document.getElementById("step1DetailsSection")?.classList.add("hidden");
             
-            // Disable and blur registration action buttons across the page
+            // Update registration buttons to say "Camp Full" and disable them
             ["navRegisterBtn", "heroRegisterBtn", "bannerRegisterBtn", "bottomRegisterBtn"].forEach(btnId => {
               const btn = document.getElementById(btnId);
               if (btn) {
-                btn.classList.add("opacity-50", "cursor-not-allowed", "blur-[0.5px]");
+                btn.innerHTML = `
+                  <span>Camp Full</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                  </svg>
+                `;
+                btn.classList.add("bg-slate-600", "hover:bg-slate-700", "opacity-80", "cursor-not-allowed", "blur-[0.5px]");
+                btn.classList.remove("bg-brand-red", "hover:bg-brand-redLight", "bg-white", "text-brand-navy");
                 btn.onclick = (e) => {
                   e.preventDefault();
-                  alert("Camp is currently sold out!");
+                  alert("Camp is currently at full capacity. Thank you for your support!");
                 };
               }
             });
@@ -1319,6 +1334,5 @@
 
     checkCampCapacityAndSync();
   </script>
-
 </body>
 </html>
