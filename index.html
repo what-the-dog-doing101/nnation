@@ -1253,13 +1253,13 @@
 
 <!-- Firebase & Site Sync Script -->
 <script type="module">
- import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getDatabase, ref, get, push, set, update, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js"
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { getDatabase, ref, get, push, set, update, onValue } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyC9dLDPLW557-dgR-wXcXavxdbZfomey0Y",
-    authDomain: "https://firebaseapp.com",
-    databaseURL: "https://firebaseio.com",
+    authDomain: "neville-nation-basketball.firebaseapp.com",
+    databaseURL: "https://neville-nation-basketball-default-rtdb.firebaseio.com",
     projectId: "neville-nation-basketball",
     storageBucket: "neville-nation-basketball.firebasestorage.app",
     messagingSenderId: "720405881",
@@ -1284,7 +1284,6 @@ import { getDatabase, ref, get, push, set, update, onValue } from "https://www.g
   // Auto-sync Sold Out banner(s) with button blur state
   function syncSoldOutBanners() {
     const btn = document.getElementById("heroRegisterBtn");
-    // Targets all banners using either ID or class
     const banners = document.querySelectorAll("#soldOutBanner, .sold-out-banner");
     const isBlurred = Boolean(btn && btn.classList.contains("blur-[0.5px]"));
 
@@ -1335,7 +1334,7 @@ import { getDatabase, ref, get, push, set, update, onValue } from "https://www.g
           if (tuitionEl) tuitionEl.textContent = val.tuition;
         }
 
-        // Rebuild Coaches dynamically (deletes cards if removed from Firebase)
+        // Rebuild Coaches dynamically
         const coachesContainer = document.getElementById("coachesContainer");
         if (coachesContainer) {
           const rawCoaches = val.coaches
@@ -1378,40 +1377,59 @@ import { getDatabase, ref, get, push, set, update, onValue } from "https://www.g
 
       // 2. Fetch all registrations and count active ones
       const regsSnap = await get(ref(db, "registrations"));
+      let activeCount = 0;
       if (regsSnap.exists()) {
         const allRegs = Object.values(regsSnap.val());
-        const activeCount = allRegs.filter((r) => r && r.status !== "Archived").length;
-
-        // 3. Trigger Sold Out state if capacity is reached or exceeded
-        if (activeCount >= maxCapacity) {
-          window.CAMP_SOLD_OUT = true;
-
-          // Hide Form
-          document.getElementById("step1DetailsSection")?.classList.add("hidden");
-
-          // Update registration buttons to say Camp Full and disable them
-          ["navRegisterBtn", "heroRegisterBtn", "bannerRegisterBtn", "bottomRegisterBtn"].forEach((btnId) => {
-            const btn = document.getElementById(btnId);
-            if (btn) {
-              btn.disabled = true;
-              btn.innerHTML = `
-                <span>Camp Full</span>
-                <svg class="w-4 h-4 fill-none stroke-current stroke-width-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
-                </svg>
-              `;
-              btn.classList.add("bg-slate-600", "hover:bg-slate-700", "opacity-80", "cursor-not-allowed", "blur-[0.5px]");
-              btn.classList.remove("bg-brand-red", "hover:bg-brand-redLight", "bg-white", "text-brand-navy");
-              btn.onclick = (e) => {
-                e.preventDefault();
-              };
-            }
-          });
-
-          // Sync Sold Out banners immediately after updating button classes
-          syncSoldOutBanners();
-        }
+        activeCount = allRegs.filter((r) => r && r.status !== "Archived").length;
       }
+
+      // 3. Handle Sold Out vs. Open state dynamically
+      if (activeCount >= maxCapacity) {
+        window.CAMP_SOLD_OUT = true;
+
+        // Hide Form
+        document.getElementById("step1DetailsSection")?.classList.add("hidden");
+
+        // Update registration buttons to say Camp Full and disable them
+        ["navRegisterBtn", "heroRegisterBtn", "bannerRegisterBtn", "bottomRegisterBtn"].forEach((btnId) => {
+          const btn = document.getElementById(btnId);
+          if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = `
+              <span>Camp Full</span>
+              <svg class="w-4 h-4 fill-none stroke-current stroke-width-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            `;
+            btn.classList.add("bg-slate-600", "hover:bg-slate-700", "opacity-80", "cursor-not-allowed", "blur-[0.5px]");
+            btn.classList.remove("bg-brand-red", "hover:bg-brand-redLight", "bg-white", "text-brand-navy");
+            btn.onclick = (e) => {
+              e.preventDefault();
+            };
+          }
+        });
+      } else {
+        window.CAMP_SOLD_OUT = false;
+
+        // Show Form
+        document.getElementById("step1DetailsSection")?.classList.remove("hidden");
+
+        // Restore registration buttons to normal active state
+        ["navRegisterBtn", "heroRegisterBtn", "bannerRegisterBtn", "bottomRegisterBtn"].forEach((btnId) => {
+          const btn = document.getElementById(btnId);
+          if (btn) {
+            btn.disabled = false;
+            // Restore default text/icons (adjust innerHTML to your default button template if needed)
+            btn.classList.remove("bg-slate-600", "hover:bg-slate-700", "opacity-80", "cursor-not-allowed", "blur-[0.5px]");
+            btn.classList.add("bg-brand-red", "hover:bg-brand-redLight");
+            btn.onclick = null; // Clear prevention handler
+          }
+        });
+      }
+
+      // Sync Sold Out banners immediately after updating button classes
+      syncSoldOutBanners();
+
     } catch (err) {
       console.error("Firebase capacity & sync check error:", err);
     }
