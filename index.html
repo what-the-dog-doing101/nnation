@@ -91,7 +91,7 @@
         <div class="relative max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-24">
           <div class="max-w-3xl">
             <div class="flex flex-wrap items-center gap-2 mb-6">
-              <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 backdrop-blur-sm text-red-200 text-xs font-semibold px-3 py-1.5 rounded-full">
+              <span id="campDatesHero" class="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 backdrop-blur-sm text-red-200 text-xs font-semibold px-3 py-1.5 rounded-full">
                 Dates: July 20–24, 2026
               </span>
               <span class="inline-flex items-center gap-1.5 bg-white/10 border border-white/15 backdrop-blur-sm text-slate-200 text-xs font-semibold px-3 py-1.5 rounded-full">
@@ -172,7 +172,7 @@
           <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
             <h3 class="font-bold text-lg text-brand-navy mb-2">Tuition</h3>
             <p class="text-sm text-slate-600 leading-relaxed">
-              <strong class="text-slate-900 block mb-1">$315 per camper</strong>
+              $<strong class="text-slate-900 block mb-1" id="displayTuition">315</strong>
               Includes camp T-shirt, awards, and full instruction.
             </p>
           </div>
@@ -180,7 +180,7 @@
           <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
             <h3 class="font-bold text-lg text-brand-navy mb-2">Dates &amp; Times</h3>
             <p class="text-sm text-slate-600 leading-relaxed">
-              <strong class="text-slate-900 block mb-1">July 20–24, 2026</strong>
+              <strong class="text-slate-900 block mb-1" id="campDatesDetails">July 20–24, 2026</strong>
               9:00 AM – 3:00 PM (Drop-off at 8:45 AM)
             </p>
           </div>
@@ -378,7 +378,7 @@
               <button id="bottomRegisterBtn" onclick="switchView('register')" class="bg-brand-red hover:bg-brand-redLight text-white font-bold px-6 py-3.5 rounded-xl transition shadow-lg text-center">
                 Start Registration →
               </button>
-              <span class="text-xs text-slate-400 text-center sm:text-left">Dates: July 20–24, 2026</span>
+              <span id="campDatesBanner" class="text-xs text-slate-400 text-center sm:text-left">Dates: July 20–24, 2026</span>
             </div>
           </div>
         </div>
@@ -572,66 +572,6 @@
   <footer class="bg-brand-navy border-t border-brand-navyBorder text-slate-400 py-8 px-4 sm:px-6 text-sm text-center">
     <p>&copy; 2026 Neville Nation Basketball &middot; Questions? Email <a href="mailto:nrnevil@carrollk12.org" class="text-white underline">nrnevil@carrollk12.org</a></p>
   </footer>
-
-  <!-- Firebase & Capacity Sync Script -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getDatabase, ref, get, push, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyC9dLDPLW557-dgR-wXcXavxdbZfomey0Y",
-      authDomain: "neville-nation-basketball.firebaseapp.com",
-      databaseURL: "https://neville-nation-basketball-default-rtdb.firebaseio.com",
-      projectId: "neville-nation-basketball",
-      storageBucket: "neville-nation-basketball.firebasestorage.app",
-      messagingSenderId: "720405881",
-      appId: "1:720405881:web:77c09c092c5902360f5ba8"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    window.nevilleDB = { db, ref, get, push, set, update, onValue };
-
-    async function initFirebaseSync() {
-      try {
-        const settingsRef = ref(db, "settings");
-        const regsRef = ref(db, "registrations");
-        const [settingsSnap, regsSnap] = await Promise.all([get(settingsRef), get(regsRef)]);
-
-        let capacity = 72;
-        if (settingsSnap.exists()) {
-          const val = settingsSnap.val();
-          if (val.capacity) capacity = Number(val.capacity);
-          if (val.locationName) {
-            const locTitle = document.getElementById("locationTitle");
-            if (locTitle) locTitle.textContent = val.locationName;
-          }
-          if (val.locationAddress) {
-            const locAddr = document.getElementById("locationAddress");
-            if (locAddr) locAddr.textContent = val.locationAddress;
-          }
-        }
-
-        let regCount = 0;
-        if (regsSnap.exists()) {
-          regCount = Object.values(regsSnap.val()).filter((r) => r && r.status !== "Archived").length;
-        }
-
-        if (regCount >= capacity) {
-          window.CAMP_SOLD_OUT = true;
-          document.getElementById("soldOutBanner")?.classList.remove("hidden");
-          document.getElementById("step1DetailsSection")?.classList.add("hidden");
-          document.getElementById("stepTracker")?.classList.add("hidden");
-        } else {
-          window.CAMP_SOLD_OUT = false;
-        }
-      } catch (err) {
-        console.error("Firebase init sync error:", err);
-      }
-    }
-
-    initFirebaseSync();
-  </script>
 
   <!-- Main Registration, Waiver, Auth & Payment Portal Script -->
   <script>
@@ -1290,27 +1230,26 @@
     } else {
       handleInitialRoute();
     }
-  
-  
   </script>
+
   <!-- Firebase & Site Sync Script -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-import { getDatabase, ref, get, push, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+    import { getDatabase, ref, get, push, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyC9dLDPLW557-dgR-wXcXavxdbZfomey0Y",
-  authDomain: "neville-nation-basketball.firebaseapp.com",
-  databaseURL: "https://neville-nation-basketball-default-rtdb.firebaseio.com",
-  projectId: "neville-nation-basketball",
-  storageBucket: "neville-nation-basketball.firebasestorage.app",
-  messagingSenderId: "720405881",
-  appId: "1:720405881:web:77c09c092c5902360f5ba8"
-};
+    const firebaseConfig = {
+      apiKey: "AIzaSyC9dLDPLW557-dgR-wXcXavxdbZfomey0Y",
+      authDomain: "neville-nation-basketball.firebaseapp.com",
+      databaseURL: "https://neville-nation-basketball-default-rtdb.firebaseio.com",
+      projectId: "neville-nation-basketball",
+      storageBucket: "neville-nation-basketball.firebasestorage.app",
+      messagingSenderId: "720405881",
+      appId: "1:720405881:web:77c09c092c5902360f5ba8"
+    };
 
-const app = initializeApp(firebaseConfig);
-const db = getDatabase(app);
-window.nevilleDB = { db, ref, get, push, set, update, onValue };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    window.nevilleDB = { db, ref, get, push, set, update, onValue };
 
     async function initFirebaseSync() {
       try {
@@ -1320,6 +1259,18 @@ window.nevilleDB = { db, ref, get, push, set, update, onValue };
         if (siteSnap.exists()) {
           const val = siteSnap.val();
           
+          // Update Camp Dates
+          if (val.campDates) {
+            const heroDates = document.getElementById("campDatesHero");
+            if (heroDates) heroDates.textContent = "Dates: " + val.campDates;
+
+            const bannerDates = document.getElementById("campDatesBanner");
+            if (bannerDates) bannerDates.textContent = "Dates: " + val.campDates;
+
+            const detailsDates = document.getElementById("campDatesDetails");
+            if (detailsDates) detailsDates.textContent = val.campDates;
+          }
+
           // Update Location
           if (val.locationName) {
             const locTitle = document.getElementById("locationTitle");
