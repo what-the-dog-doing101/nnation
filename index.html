@@ -1232,7 +1232,6 @@
       handleInitialRoute();
     }
   </script>
-
 <!-- Firebase & Site Sync Script -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
@@ -1252,7 +1251,7 @@
     const db = getDatabase(app);
     window.nevilleDB = { db, ref, get, push, set, update, onValue };
 
-async function checkCampCapacityAndSync() {
+    async function checkCampCapacityAndSync() {
       try {
         // 1. Fetch site content which holds maxCapacity and camp details
         const siteContentRef = ref(db, "site_content");
@@ -1306,27 +1305,8 @@ async function checkCampCapacityAndSync() {
       }
     }
 
-        // 2. Pull Site Content Settings
-        const siteContentRef = ref(db, "site_content");
-        const siteSnap = await get(siteContentRef);
-
-        if (siteSnap.exists()) {
-          const val = siteSnap.val();
-          if (val.campDates) {
-            document.getElementById("campDatesHero").textContent = "Dates: " + val.campDates;
-            document.getElementById("campDatesBanner").textContent = "Dates: " + val.campDates;
-            document.getElementById("campDatesDetails").textContent = val.campDates;
-          }
-          if (val.locationName) document.getElementById("locationTitle").textContent = val.locationName;
-          if (val.locationAddress) document.getElementById("locationAddress").textContent = val.locationAddress;
-          if (val.tuition) document.getElementById("displayTuition").textContent = val.tuition;
-        }
-      } catch (err) {
-        console.error("Firebase capacity & sync check error:", err);
-      }
-    }
-
     checkCampCapacityAndSync();
   </script>
+
 </body>
 </html>
