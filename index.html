@@ -1250,13 +1250,13 @@
     }
   </script>
  
+
 <!-- Firebase & Site Sync Script -->
 <script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+  import { initializeApp } from "https://gstatic.com";
   import { getDatabase, ref, get, push, set, update, onValue } from "https://gstatic.com";
 
- 
- const firebaseConfig = {
+  const firebaseConfig = {
     apiKey: "AIzaSyC9dLDPLW557-dgR-wXcXavxdbZfomey0Y",
     authDomain: "https://firebaseapp.com",
     databaseURL: "https://firebaseio.com",
@@ -1270,13 +1270,42 @@
   const db = getDatabase(app);
   window.nevilleDB = { db, ref, get, push, set, update, onValue };
 
+  // Helper to prevent XSS when rendering database strings into HTML
+  function escapeHTML(str) {
+    if (!str) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
+
+  // Auto-sync Sold Out banner(s) with button blur state
+  function syncSoldOutBanners() {
+    const btn = document.getElementById("heroRegisterBtn");
+    // Targets all banners using either ID or class
+    const banners = document.querySelectorAll("#soldOutBanner, .sold-out-banner");
+    const isBlurred = Boolean(btn && btn.classList.contains("blur-[0.5px]"));
+
+    banners.forEach((banner) => {
+      if (isBlurred) {
+        banner.classList.remove("hidden");
+        banner.style.display = "";
+      } else {
+        banner.classList.add("hidden");
+        banner.style.display = "none";
+      }
+    });
+  }
+
   async function checkCampCapacityAndSync() {
     try {
       // 1. Fetch site content which holds maxCapacity, camp details, and coaches
       const siteContentRef = ref(db, "site_content");
       const siteSnap = await get(siteContentRef);
-      
       let maxCapacity = 72; // Default fallback
+
       if (siteSnap.exists()) {
         const val = siteSnap.val();
         if (val.maxCapacity) maxCapacity = Number(val.maxCapacity);
@@ -1290,45 +1319,60 @@
           if (bannerDates) bannerDates.textContent = "Dates: " + val.campDates;
           if (detailsDates) detailsDates.textContent = val.campDates;
         }
+
         if (val.locationName) {
           const locTitle = document.getElementById("locationTitle");
           if (locTitle) locTitle.textContent = val.locationName;
         }
+
         if (val.locationAddress) {
           const locAddr = document.getElementById("locationAddress");
           if (locAddr) locAddr.textContent = val.locationAddress;
         }
+
         if (val.tuition) {
           const tuitionEl = document.getElementById("displayTuition");
           if (tuitionEl) tuitionEl.textContent = val.tuition;
         }
 
-        // Rebuild Coaches dynamically (only renders coaches present in Firebase; removes missing ones)
+        // Rebuild Coaches dynamically (deletes cards if removed from Firebase)
         const coachesContainer = document.getElementById("coachesContainer");
         if (coachesContainer) {
-          const rawCoaches = val.coaches ? (Array.isArray(val.coaches) ? val.coaches : Object.values(val.coaches)) : [];
-          const validCoaches = rawCoaches.filter(coach => coach && coach.name);
+          const rawCoaches = val.coaches
+            ? (Array.isArray(val.coaches) ? val.coaches : Object.values(val.coaches))
+            : [];
+          const validCoaches = rawCoaches.filter((coach) => coach && coach.name);
 
-          coachesContainer.innerHTML = validCoaches.map((coach, index) => {
-            const isLead = index === 0;
-            const badgeClass = isLead ? "bg-brand-red/10 text-brand-red" : "bg-brand-navy/10 text-brand-navy";
-            const badgeText = coach.role || (isLead ? "Camp Director &amp; Lead" : "Assistant Instructor");
-            const footerText = coach.title || (isLead ? "Head Instructor" : "Assistant Coach");
+          coachesContainer.innerHTML = validCoaches
+            .map((coach, index) => {
+              const isLead = index === 0;
+              const badgeClass = isLead
+                ? "bg-brand-red/10 text-brand-red"
+                : "bg-brand-navy/10 text-brand-navy";
+              const badgeText = escapeHTML(
+                coach.role || (isLead ? "Camp Director & Lead" : "Assistant Instructor")
+              );
+              const footerText = escapeHTML(
+                coach.title || (isLead ? "Head Instructor" : "Assistant Coach")
+              );
 
-            return `
-              <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
-                <div>
-                  <span class="inline-block ${badgeClass} text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md mb-3">
-                    ${badgeText}
-                  </span>
-                  <h3 class="text-xl font-bold text-brand-navy">${coach.name}</h3>
-                  <p class="text-xs text-slate-500 font-semibold mt-1">${coach.sub || ""}</p>
-                  <p class="text-sm text-slate-600 leading-relaxed mt-3">${coach.desc || ""}</p>
+              return `
+                <div class="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+                  <div>
+                    <span class="inline-block ${badgeClass} text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-md mb-3">
+                      ${badgeText}
+                    </span>
+                    <h3 class="text-xl font-bold text-brand-navy">${escapeHTML(coach.name)}</h3>
+                    <p class="text-xs text-slate-500 font-semibold mt-1">${escapeHTML(coach.sub)}</p>
+                    <p class="text-sm text-slate-600 leading-relaxed mt-3">${escapeHTML(coach.desc)}</p>
+                  </div>
+                  <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-400 font-medium">
+                    ${footerText}
+                  </div>
                 </div>
-                <div class="mt-6 pt-4 border-t border-slate-100 text-xs text-slate-400 font-medium">${footerText}</div>
-              </div>
-            `;
-          }).join("");
+              `;
+            })
+            .join("");
         }
       }
 
@@ -1336,52 +1380,55 @@
       const regsSnap = await get(ref(db, "registrations"));
       if (regsSnap.exists()) {
         const allRegs = Object.values(regsSnap.val());
-        const activeCount = allRegs.filter(r => r && r.status !== "Archived").length;
+        const activeCount = allRegs.filter((r) => r && r.status !== "Archived").length;
 
         // 3. Trigger Sold Out state if capacity is reached or exceeded
         if (activeCount >= maxCapacity) {
           window.CAMP_SOLD_OUT = true;
-          
-          // Show Sold Out Banner & Hide Form
-          document.getElementById("soldOutBanner")?.classList.remove("hidden");
+
+          // Hide Form
           document.getElementById("step1DetailsSection")?.classList.add("hidden");
-          
+
           // Update registration buttons to say Camp Full and disable them
-          ['navRegisterBtn', 'heroRegisterBtn', 'bannerRegisterBtn', 'bottomRegisterBtn'].forEach(btnId => {
+          ["navRegisterBtn", "heroRegisterBtn", "bannerRegisterBtn", "bottomRegisterBtn"].forEach((btnId) => {
             const btn = document.getElementById(btnId);
             if (btn) {
               btn.disabled = true;
               btn.innerHTML = `
                 <span>Camp Full</span>
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 fill-none stroke-current stroke-width-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                 </svg>
               `;
-              btn.classList.add('bg-slate-600', 'hover:bg-slate-700', 'opacity-80', 'cursor-not-allowed', 'blur-[0.5px]');
-              btn.classList.remove('bg-brand-red', 'hover:bg-brand-redLight', 'bg-white', 'text-brand-navy');
-              
+              btn.classList.add("bg-slate-600", "hover:bg-slate-700", "opacity-80", "cursor-not-allowed", "blur-[0.5px]");
+              btn.classList.remove("bg-brand-red", "hover:bg-brand-redLight", "bg-white", "text-brand-navy");
               btn.onclick = (e) => {
                 e.preventDefault();
               };
             }
           });
+
+          // Sync Sold Out banners immediately after updating button classes
+          syncSoldOutBanners();
         }
       }
     } catch (err) {
-      console.error('Firebase capacity & sync check error:', err);
+      console.error("Firebase capacity & sync check error:", err);
     }
   }
 
-  // Keep the banner visibility check outside of the button click handler
-  setInterval(() => {
-    const btn = document.getElementById('heroRegisterBtn');
-    const banner = document.getElementById('soldOutBanner');
-    if (btn && banner && !btn.classList.contains('blur-[0.5px]')) {
-      banner.style.display = 'none';
-    }
-  }, 500);
+  // Run immediately on page load and watch for class changes on heroRegisterBtn
+  syncSoldOutBanners();
+  const heroBtn = document.getElementById("heroRegisterBtn");
+  if (heroBtn) {
+    new MutationObserver(syncSoldOutBanners).observe(heroBtn, {
+      attributes: true,
+      attributeFilter: ["class"]
+    });
+  }
 
   checkCampCapacityAndSync();
 </script>
+
 </body>
 </html>
