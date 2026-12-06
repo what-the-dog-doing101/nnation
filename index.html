@@ -1290,6 +1290,50 @@
     } else {
       handleInitialRoute();
     }
+    async function initFirebaseSync() {
+      try {
+        const siteContentRef = ref(db, "site_content");
+        const siteSnap = await get(siteContentRef);
+
+        if (siteSnap.exists()) {
+          const val = siteSnap.val();
+          
+          // Update Location
+          if (val.locationName) {
+            const locTitle = document.getElementById("locationTitle");
+            if (locTitle) locTitle.textContent = val.locationName;
+          }
+          if (val.locationAddress) {
+            const locAddr = document.getElementById("locationAddress");
+            if (locAddr) locAddr.textContent = val.locationAddress;
+          }
+
+          // Update Tuition
+          if (val.tuition) {
+            const tuitionEl = document.getElementById("displayTuition");
+            if (tuitionEl) tuitionEl.textContent = val.tuition;
+          }
+
+          // Update Coaches dynamically
+          if (val.coaches && Array.isArray(val.coaches)) {
+            val.coaches.forEach((coach, index) => {
+              const i = index + 1;
+              const nameEl = document.getElementById("coach" + i + "Name");
+              const subEl = document.getElementById("coach" + i + "Sub");
+              const descEl = document.getElementById("coach" + i + "Desc");
+
+              if (nameEl && coach.name) nameEl.textContent = coach.name;
+              if (subEl && coach.sub) subEl.textContent = coach.sub;
+              if (descEl && coach.desc) descEl.textContent = coach.desc;
+            });
+          }
+        }
+      } catch (err) {
+        console.error("Firebase init sync error:", err);
+      }
+    }
+
+    initFirebaseSync();
   </script>
 </body>
 </html>
