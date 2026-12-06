@@ -1252,16 +1252,23 @@
     const db = getDatabase(app);
     window.nevilleDB = { db, ref, get, push, set, update, onValue };
 
-    async function checkCampCapacityAndSync() {
+  async function checkCampCapacityAndSync() {
       try {
-        // 1. Check total active registrations vs capacity limit (e.g., 50 max campers)
-        const maxCapacity = 50; 
+        // 1. Fetch dynamic max capacity from Firebase settings, default to 72
+        let maxCapacity = 72;
+        const settingsSnap = await get(ref(db, "settings"));
+        if (settingsSnap.exists()) {
+          const val = settingsSnap.val();
+          if (val.capacity) maxCapacity = Number(val.capacity);
+        }
+
+        // 2. Fetch all registrations and count active ones
         const regsSnap = await get(ref(db, "registrations"));
-        
         if (regsSnap.exists()) {
           const allRegs = Object.values(regsSnap.val());
           const activeCount = allRegs.filter(r => r && r.status !== "Archived").length;
 
+          // 3. Trigger Sold Out state if capacity is reached or exceeded
           if (activeCount >= maxCapacity) {
             window.CAMP_SOLD_OUT = true;
             
