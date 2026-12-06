@@ -1233,7 +1233,7 @@
     }
   </script>
 
-  <!-- Firebase & Site Sync Script -->
+<!-- Firebase & Site Sync Script -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getDatabase, ref, get, push, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
@@ -1252,62 +1252,58 @@
     const db = getDatabase(app);
     window.nevilleDB = { db, ref, get, push, set, update, onValue };
 
-    async function initFirebaseSync() {
+    async function checkCampCapacityAndSync() {
       try {
+        // 1. Check total active registrations vs capacity limit (e.g., 50 max campers)
+        const maxCapacity = 50; 
+        const regsSnap = await get(ref(db, "registrations"));
+        
+        if (regsSnap.exists()) {
+          const allRegs = Object.values(regsSnap.val());
+          const activeCount = allRegs.filter(r => r && r.status !== "Archived").length;
+
+          if (activeCount >= maxCapacity) {
+            window.CAMP_SOLD_OUT = true;
+            
+            // Show Sold Out Banner & Hide Form
+            document.getElementById("soldOutBanner")?.classList.remove("hidden");
+            document.getElementById("step1DetailsSection")?.classList.add("hidden");
+            
+            // Disable and blur registration action buttons across the page
+            ["navRegisterBtn", "heroRegisterBtn", "bannerRegisterBtn", "bottomRegisterBtn"].forEach(btnId => {
+              const btn = document.getElementById(btnId);
+              if (btn) {
+                btn.classList.add("opacity-50", "cursor-not-allowed", "blur-[0.5px]");
+                btn.onclick = (e) => {
+                  e.preventDefault();
+                  alert("Camp is currently sold out!");
+                };
+              }
+            });
+          }
+        }
+
+        // 2. Pull Site Content Settings
         const siteContentRef = ref(db, "site_content");
         const siteSnap = await get(siteContentRef);
 
         if (siteSnap.exists()) {
           const val = siteSnap.val();
-          
-          // Update Camp Dates
           if (val.campDates) {
-            const heroDates = document.getElementById("campDatesHero");
-            if (heroDates) heroDates.textContent = "Dates: " + val.campDates;
-
-            const bannerDates = document.getElementById("campDatesBanner");
-            if (bannerDates) bannerDates.textContent = "Dates: " + val.campDates;
-
-            const detailsDates = document.getElementById("campDatesDetails");
-            if (detailsDates) detailsDates.textContent = val.campDates;
+            document.getElementById("campDatesHero").textContent = "Dates: " + val.campDates;
+            document.getElementById("campDatesBanner").textContent = "Dates: " + val.campDates;
+            document.getElementById("campDatesDetails").textContent = val.campDates;
           }
-
-          // Update Location
-          if (val.locationName) {
-            const locTitle = document.getElementById("locationTitle");
-            if (locTitle) locTitle.textContent = val.locationName;
-          }
-          if (val.locationAddress) {
-            const locAddr = document.getElementById("locationAddress");
-            if (locAddr) locAddr.textContent = val.locationAddress;
-          }
-
-          // Update Tuition
-          if (val.tuition) {
-            const tuitionEl = document.getElementById("displayTuition");
-            if (tuitionEl) tuitionEl.textContent = val.tuition;
-          }
-
-          // Update Coaches dynamically
-          if (val.coaches && Array.isArray(val.coaches)) {
-            val.coaches.forEach((coach, index) => {
-              const i = index + 1;
-              const nameEl = document.getElementById("coach" + i + "Name");
-              const subEl = document.getElementById("coach" + i + "Sub");
-              const descEl = document.getElementById("coach" + i + "Desc");
-
-              if (nameEl && coach.name) nameEl.textContent = coach.name;
-              if (subEl && coach.sub) subEl.textContent = coach.sub;
-              if (descEl && coach.desc) descEl.textContent = coach.desc;
-            });
-          }
+          if (val.locationName) document.getElementById("locationTitle").textContent = val.locationName;
+          if (val.locationAddress) document.getElementById("locationAddress").textContent = val.locationAddress;
+          if (val.tuition) document.getElementById("displayTuition").textContent = val.tuition;
         }
       } catch (err) {
-        console.error("Firebase init sync error:", err);
+        console.error("Firebase capacity & sync check error:", err);
       }
     }
 
-    initFirebaseSync();
+    checkCampCapacityAndSync();
   </script>
 </body>
 </html>
