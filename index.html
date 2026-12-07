@@ -1088,13 +1088,13 @@
           var venmoNote = encodeURIComponent(
             "Neville Nation Basketball - " + camperNameDisplay + " | ID: " + regIdDisplay
           );
-          var venmoUrl =
-            "https://account.venmo.com/pay?audience=private&amount=" +
+         var venmoUrl =
+            "https://venmo.com/u/" +
+            venmoHandle +
+            "?txn=pay&amount=" +
             tuitionAmount +
             "&note=" +
-            venmoNote +
-            "&recipients=" +
-            venmoHandle;
+            venmoNote;
           venmoBtn.href = venmoUrl;
           venmoBtn.textContent = "Pay $" + tuitionAmount + " via Venmo (@" + venmoHandle + ")";
         }
